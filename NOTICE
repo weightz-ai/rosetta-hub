@@ -1,0 +1,20 @@
+Rosetta Hub
+Copyright 2026 WeightZ AI Contributors
+
+This product includes software developed under the Apache License, Version 2.0.
+
+Starter library files under `library/hubs/`, `library/maps/`, and `library/skills/`
+(containing zero model weights, tokenizers, or training data) are low-dimensional
+coordinate maps and behavioral direction vectors derived exclusively from open-weight
+models released under the Apache License, Version 2.0:
+
+- Qwen/Qwen2.5-14B-Instruct (Copyright 2024 Alibaba Cloud) — Apache License 2.0
+- NousResearch/Hermes-2-Pro-Mistral-7B (Nous Research / Mistral AI base) — Apache License 2.0
+- HuggingFaceTB/SmolLM2-1.7B-Instruct (Hugging Face) — Apache License 2.0
+- TinyLlama/TinyLlama-1.1B-Chat-v1.0 (StatNLP / TinyLlama Project) — Apache License 2.0
+
+The 256 anchor prompts in `library/anchors_v1.txt` are original public-domain works
+dedicated under CC0-1.0 (see `library/LICENSE`).
+
+All third-party model names are trademarks of their respective owners. This project
+is independent and is not affiliated with or endorsed by those organizations.

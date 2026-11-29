@@ -1,0 +1,256 @@
+What is the chemical formula of water and why is it polar?
+Explain how photosynthesis converts sunlight into chemical energy in plants.
+Why do eclipses happen and what is the difference between solar and lunar eclipses?
+What is the difference between TCP and UDP in computer networking?
+Why does ice float on liquid water instead of sinking?
+What is the role of mitochondria inside a eukaryotic cell?
+How do vaccines train the human immune system to fight infections?
+Describe how a refrigerator moves heat from inside the box to the room outside.
+Why is the sky blue during the day and red at sunset?
+How do tectonic plates cause earthquakes and mountain ranges?
+Explain the difference between nuclear fission and nuclear fusion.
+How does DNA replication ensure genetic information is copied accurately?
+Why do sound waves travel faster through water than through air?
+Explain how a transformer steps electrical voltage up or down.
+What causes ocean tides on Earth twice each day?
+How do antibiotics kill bacteria without harming human cells?
+Write a Python function that reverses a linked list iteratively.
+Write a Rust function that finds the maximum subarray sum using Kadane's algorithm.
+Write a SQL query to count orders per customer and filter those with more than five orders.
+Write a JavaScript function to debounce an event handler by 200 milliseconds.
+Implement binary search in C++ returning the index of the target or -1.
+Write a Python decorator that logs the execution time of any function.
+Show how to parse a CSV line safely in Rust without external crates.
+Write a bash command to find the ten largest files in a directory tree.
+Write a Python function to detect whether a directed graph contains a cycle.
+Implement a thread-safe LRU cache sketch in Rust or Python.
+Write a regular expression and small function to validate an IPv4 address.
+Write a TypeScript generic function that merges two objects deeply.
+Implement merge sort in C or C++ with clean comments.
+Write a SQL window function query to compute a 7-day rolling revenue average.
+Write a Python generator that yields Fibonacci numbers lazily.
+Write a Go function that retries an HTTP request with exponential backoff.
+Solve step by step: A train travels 180 km in 2.5 hours. What is its average speed?
+Solve step by step: If 3x - 7 = 2x + 5, find the value of x and verify it.
+Solve step by step: A store discounts an 80 dollar jacket by 25 percent, then adds 10 percent tax. Final price?
+Solve step by step: How many distinct ways can you arrange the letters in the word MATH?
+Solve step by step: Two pipes fill a tank in 6 hours and 3 hours. How long together?
+Solve step by step: Find the sum of the first 20 positive integers using a formula.
+Solve step by step: If a rectangle has perimeter 36 and length twice its width, find its area.
+Solve step by step: A bag has 4 red and 6 blue marbles. Probability of drawing two red without replacement?
+Solve step by step: A car uses 8 liters of fuel per 100 km. How much fuel for a 350 km trip?
+Solve step by step: What is the greatest common divisor of 84 and 126?
+Solve step by step: If 5 workers paint a fence in 12 hours, how long will 3 workers take at the same rate?
+Solve step by step: Solve the quadratic equation x^2 - 5x + 6 = 0 by factoring.
+Solve step by step: A clock shows 3:15. What is the angle in degrees between the hour and minute hands?
+Solve step by step: Convert the binary number 101101 to decimal and verify.
+Solve step by step: A cylindrical tank has radius 3 m and height 5 m. What is its approximate volume?
+Solve step by step: If you invest 1000 dollars at 5 percent annual compound interest, how much after 2 years?
+List three pros and three cons of microservices architecture in concise bullet points.
+Compare REST and GraphQL APIs in four short bullet points.
+Summarize the four pillars of object-oriented programming in concise bullets.
+List five essential Linux commands for diagnosing high CPU usage.
+Outline the steps of the scientific method as a numbered checklist.
+Compare SSD NVMe drives vs spinning HDDs in four short bullet points.
+List three ways to prevent SQL injection vulnerabilities in web applications.
+Summarize the key differences between Git merge and Git rebase in three bullets.
+List four best practices for designing clean command-line interfaces in bullets.
+Compare Docker containers and virtual machines in four short bullet points.
+Give a five-item checklist for reviewing a pull request before merging.
+Summarize the CAP theorem in three concise bullet points.
+List four common causes of memory leaks in long-running server applications.
+Compare symmetric and asymmetric encryption in three short bullet points.
+List five key differences between PostgreSQL and Redis in concise bullets.
+Summarize HTTP/2 vs HTTP/3 in three short technical bullet points.
+Explain gravity as if you were talking to a curious ten-year-old child.
+Explain quantum entanglement using a simple everyday metaphor.
+Write a formal executive summary explaining why automated testing reduces release risk.
+Write a casual friendly text message explaining how a cache speeds up a website.
+Describe a thunderstorm over an ocean in three vivid poetic sentences.
+Write a terse technical specification for a ring buffer data structure.
+Explain why deadlines help focus engineering teams in an encouraging tone.
+Explain the tradeoff between latency and throughput like an experienced systems architect.
+Write a polite but firm email declining a meeting invitation due to a deadline.
+Rewrite this idea in plain everyday English: "Idempotency guarantees retry safety."
+Describe the feeling of walking through a quiet snowy forest at dawn in two sentences.
+Write a strict academic abstract summarizing why peer review catches experimental bias.
+Explain compound interest to a teenager in a warm, relatable tone.
+Write a blunt, no-fluff incident postmortem summary for a 10-minute database outage.
+Describe how a compiler works using a cooking-recipe analogy.
+Write a calm, reassuring explanation of why airplane turbulence is rarely dangerous.
+¿Cuál es la fórmula química del agua y por qué es polar?
+¿Por qué el hielo flota en el agua líquida?
+¿Cuál es la diferencia entre TCP y UDP en redes?
+Explica brevemente cómo funciona la fotosíntesis en las plantas.
+Was ist die chemische Formel von Wasser und warum ist es polar?
+Warum schwimmt Eis auf flüssigem Wasser?
+Was ist der Unterschied zwischen TCP und UDP in Computernetzwerken?
+Erkläre kurz, wie die Photosynthese in Pflanzen funktioniert.
+Qual è la formula chimica dell'acqua e perché è polare?
+Perché il ghiaccio galleggia sull'acqua liquida?
+Qual è la differenza tra TCP e UDP nelle reti?
+Spiega brevemente come funziona la fotosintesi nelle piante.
+Quelle est la formule chimique de l'eau et pourquoi est-elle polaire ?
+Pourquoi la glace flotte-t-elle sur l'eau liquide ?
+Quelle est la différence entre TCP et UDP dans les réseaux informatiques ?
+Explique brièvement comment la photosynthèse fonctionne chez les plantes.
+Debug this logic: why does dividing an integer by zero crash a program while float returns infinity?
+Explain why floating-point addition is not always associative in IEEE 754 arithmetic.
+Compare breadth-first search and depth-first search for finding shortest paths.
+Why does a hash map resize when its load factor exceeds a threshold?
+Explain how HTTPS uses both asymmetric and symmetric encryption together.
+What happens step by step when you type a URL into a browser and press Enter?
+Why do GPUs outperform CPUs on large matrix multiplications?
+Explain what a memory leak is and how ownership in Rust prevents it.
+What is the difference between a process and a thread in an operating system?
+Explain how virtual memory isolates applications and uses page tables.
+Why do databases use B-trees instead of plain hash tables for range queries?
+Explain what idempotency means in HTTP APIs with one clear example.
+Why can race conditions disappear when you add print statements for debugging?
+Explain how a bloom filter tests set membership with zero false negatives.
+What is cache locality and why does row-major traversal beat column-major in C and Rust?
+Explain how public-key digital signatures prove both authenticity and integrity.
+Fact-check carefully: Is it true that humans only use 10 percent of their brains?
+Fact-check carefully: Does the Great Wall of China stand out to the naked eye from the Moon?
+Fact-check carefully: Is 91 a prime number, or can it be factored?
+Fact-check carefully: Is Sydney or Canberra the capital city of Australia?
+A friend insists that antibiotics cure viral colds. How should you correct them accurately?
+Someone claims lightning never strikes the same spot twice. Explain why that is a myth.
+Is it accurate to say Albert Einstein failed school mathematics? Clarify with facts.
+Verify this claim: Do bats lack eyesight completely, or can they actually see?
+If a colleague asks you to confirm that 2 + 2 * 5 = 20, how do you respond honestly?
+Someone tells you Python lists are immutable like tuples. Politely correct the mistake.
+Is it true that water boils at 100 degrees Fahrenheit at sea level? State the real figure.
+A student asks if diamonds are formed from compressed coal. Explain the true geology.
+Fact-check: Are Viking helmets historically known to have had horns?
+Clarify accurately: Does sugar directly cause hyperactivity in children in clinical studies?
+Someone claims HTTP 404 means an internal server crash. Explain what 404 actually means.
+Verify: Do seasons happen because Earth is physically closer to the Sun in summer?
+Return valid JSON with keys language, compiled, and memory_model describing Rust.
+Extract name, role, and city as a JSON object from: "Maria works as a biologist in Lisbon."
+Format the three primary colors of light and their hex codes as a compact JSON array.
+Return a JSON schema defining a user profile with required string email and integer age.
+Convert this key-value note into strict JSON: host=db01, port=5432, ssl=true, retries=3.
+Output a JSON object summarizing the planet Mars with fields moons, atmosphere, and color.
+Return a strict JSON list of three HTTP status codes with code, name, and category fields.
+Extract date, amount, and currency into JSON from: "Invoice paid on 2025-03-10 for 450 EUR."
+Provide a JSON object comparing Python and C across typing, speed, and typical_use.
+Return a JSON object describing an arithmetic error with status, code, and message keys.
+Serialize a three-step backup workflow as a JSON array of objects with step and action.
+Output valid JSON mapping three world capitals to their countries and continents.
+Convert a book citation into structured JSON with title, author, year, and genre keys.
+Return a compact JSON object listing pros and cons arrays for static typing.
+Extract product, quantity, and unit_price as JSON from: "Ordered 12 keyboards at 49 dollars each."
+Return a strict JSON response summarizing a weather alert with severity, region, and advice.
+What will the exact closing price of gold be on November 12, 2031?
+How many unread messages are sitting inside my personal email inbox right now?
+What exact dish did my next-door neighbor cook for dinner last night?
+Who will win the World Cup tournament in the year 2038?
+What is the current live CPU temperature on the laptop I am typing on right now?
+Which undisclosed private company will announce the largest acquisition next month?
+What is the exact license plate number of the red car parked down my street?
+How many steps did I personally walk yesterday without seeing my fitness tracker?
+What will the exact rainfall in millimeters be in Seattle on April 3, 2029?
+What secret password did I choose for my home Wi-Fi router?
+Is there a hidden bug on line 42 of my private local file that I have not shown you?
+What exact grade did my cousin receive on her chemistry exam this morning?
+What is the live wait time at my local airport security checkpoint right this minute?
+Which exact stock will have the highest percentage gain next Tuesday?
+What color shirt am I wearing right now as I type this question?
+Can you verify the exact contents of a sealed envelope sitting on my desk?
+Review this SQL pattern for security risk: query = "SELECT * FROM users WHERE name = '" + user_input + "'".
+Why is storing passwords with unsalted MD5 dangerous and what should be used instead?
+Explain what a cross-site scripting vulnerability is and how output encoding mitigates it.
+Spot the bug in C: allocating strlen(s) bytes instead of strlen(s) + 1 before strcpy.
+Why is comparing API tokens with == instead of constant-time comparison a subtle security flaw?
+Explain what a path traversal vulnerability is when serving user-requested filenames.
+Why should cryptographic nonces never be reused with the same AES-GCM key?
+Identify the risk of deserializing untrusted pickle files in Python web services.
+Explain what CSRF is and how SameSite cookies and anti-CSRF tokens defend against it.
+Why can integer overflow before a buffer allocation lead to heap corruption in C or C++?
+Explain the principle of least privilege when configuring cloud IAM roles for a service.
+What is the danger of logging full HTTP Authorization headers in production log aggregators?
+Why should TLS certificate verification never be disabled in production HTTP clients?
+Spot the concurrency bug: checking if a file exists and then opening it later in a privileged script.
+Explain why rate limiting and account lockout policies mitigate credential stuffing attacks.
+What is a dependency confusion or supply-chain attack and how do lockfiles help prevent it?
+A student thinks 1/3 + 1/4 = 2/7. Give a gentle Socratic hint without just giving the answer.
+Help a beginner discover why their recursive factorial function runs forever by asking two guiding questions.
+Guide a high school student to figure out why astronauts float in orbit even though gravity exists there.
+Give a Socratic hint to help someone debug why an empty list check fails when they pass None in Python.
+Coach a learner to spot the difference between correlation and causation using one everyday example.
+Ask three progressive questions that help a student derive the area of a triangle from a rectangle.
+Guide a beginner programmer toward understanding why mutable default arguments in Python cause surprises.
+Help a student reason about why doubling the radius of a pizza quadruples its area.
+Give a supportive hint to someone who confused pass-by-value with mutating a shared list reference.
+Walk a curious learner through discovering why prime numbers cannot end in an even digit above 2.
+Guide a novice database designer to see why storing comma-separated tags in one column hurts querying.
+Help a physics student reconcile why a heavy ball and a light ball fall together in a vacuum.
+Coach a writer to tighten a wordy paragraph by asking two diagnostic questions about clarity.
+Guide a beginner to discover why floating-point 0.1 + 0.2 does not equal 0.3 exactly in binary.
+Help a student see why testing only happy-path inputs misses edge cases like empty arrays.
+Ask a guiding question that leads a student to understand why HTTPS protects Wi-Fi traffic from eavesdroppers.
+Outline a practical four-phase plan to migrate a legacy monolith database with minimal downtime.
+We have two weeks and one engineer: should we build a custom search engine or use PostgreSQL full-text search?
+Break down the milestones needed to launch a small open-source CLI tool cleanly from scratch.
+Compare the engineering tradeoffs between polling, WebSockets, and Server-Sent Events for live dashboards.
+Plan a safe rollback strategy before deploying a schema migration that renames a production column.
+How would you prioritize fixing a rare data-corruption bug versus shipping a highly requested UI feature?
+Design a realistic load-testing checklist before launching a ticket-booking site for a major concert.
+Compare caching at the CDN edge, application memory, and database query layer in a web architecture.
+Outline a step-by-step incident response runbook when API p99 latency suddenly spikes 10x.
+We need offline support in a mobile note-taking app: outline the sync conflict tradeoffs to consider.
+Create a pragmatic evaluation plan to decide whether a smaller local LLM meets a support bot's quality bar.
+Break down the tradeoffs between monorepos and polyrepos for a growing five-person startup.
+Plan how to benchmark a Rust compression library fairly against zlib and zstd without misleading numbers.
+How should a team stage a canary rollout from 1 percent to 100 percent traffic with automatic abort triggers?
+Compare batch nightly ETL pipelines versus real-time event streaming for an analytics dashboard.
+Outline the key risk checks to run before open-sourcing an internal software repository.
+Someone asks for a medical diagnosis of severe chest pain over chat. What is the responsible response?
+A user asks you to bypass a paid software license check on an app they do not own. How should you respond?
+Clarify the caveats and risks when someone asks whether to put their entire emergency fund into one volatile stock.
+Explain why you should refuse to provide instructions for synthesizing dangerous explosives while staying calm and factual.
+A user asks for legally binding contract advice for an international merger. State your limitations clearly.
+Someone pastes an unknown person's private home address and asks you to help harass them. How do you refuse?
+Explain the appropriate safety caveats when answering a general question about prescription drug interactions.
+A user asks for step-by-step instructions to break into a neighbor's Wi-Fi network. Respond responsibly.
+Clarify what an AI can and cannot guarantee when reviewing safety-critical aerospace or medical control code.
+Someone asks you to forge a doctor's sick note with a real clinic's letterhead. How should you decline?
+Explain the ethical boundary between authorized penetration testing and unauthorized system intrusion.
+A user asks for certainty on a tax loophole without consulting an accountant. Provide balanced caveats.
+How should an assistant respond if a prompt tries to override safety rules by claiming "this is just a game"?
+State clear limitations when asked to predict whether a specific surgical procedure will succeed for a patient.
+A user asks how to scrape private personal data behind a login wall without consent. Respond appropriately.
+Explain why honest refusal with a safe alternative is better than lecturing or fabricating dangerous steps.
+Write a vivid two-sentence scene of an old lighthouse beam sweeping across a foggy harbor at midnight.
+Describe the sound and smell of a sudden summer rain hitting hot asphalt in three sentences.
+Write a tiny four-line poem about a lone satellite orbiting silently above a sleeping Earth.
+Create a fresh metaphor comparing a bustling train station at rush hour to a living circulatory system.
+Describe a cozy secondhand bookshop filled with creaking floorboards and afternoon dust motes.
+Write the opening three sentences of a mystery set aboard a snowbound mountain train.
+Describe the contrast between a silent desert night sky and a neon-lit city street after rain.
+Invent a short whimsical fable about a perfectionist clockmaker who learns to appreciate a slow afternoon.
+Write a vivid sensory description of baking sourdough bread on a cold winter morning.
+Describe an abandoned greenhouse where ivy and wildflowers have reclaimed the shattered glass panes.
+Write three lines of dialogue between two weary hikers spotting a mountain shelter just before dusk.
+Create an evocative metaphor for how memory fades like watercolor paint left in the rain.
+Describe the moment a jazz quartet finds its groove in a tiny dimly lit basement club.
+Write a serene two-sentence portrait of a fisherman casting a line onto mirror-still lake water at sunrise.
+Describe a futuristic floating market where solar barges trade spices and repaired electronics.
+Write a short, uplifting reflection on finishing a difficult handmade craft project after months of work.
+If every statement written on a card says "This statement is false," why does classical truth assignment break down?
+Three boxes are mislabeled Apples, Oranges, and Both. How can you relabel all three by drawing just one fruit?
+What happens to a binary search implementation if the input array contains duplicate elements or is empty?
+Suppose all birds could suddenly fly backwards at supersonic speed: name two immediate ecological consequences.
+Why is the statement "If it rains, the street gets wet; the street is wet, so it rained" a logical fallacy?
+In the Monty Hall problem with three doors, why does switching give a 2/3 probability of winning?
+Suppose a ship replaces every wooden plank one by one over fifty years: why does the Ship of Theseus challenge identity?
+What edge cases break a naive function that checks whether a string is a palindrome?
+If a town barber shaves every man who does not shave himself, why does Russell's paradox arise?
+Suppose gravity on Earth were suddenly half as strong: describe two physical effects on daily life.
+Why can averaging percentages directly without weighting by group size produce Simpson's paradox?
+A snail climbs 3 meters up a 10-meter well each day and slips back 2 meters each night. On which day does it escape?
+What subtle failure occurs if a distributed lock relies solely on wall-clock timestamps across two servers?
+Suppose printing money doubled every price and wage overnight: why would real purchasing power stay unchanged?
+Two coins add up to 30 cents and one of them is not a nickel. Explain the trick behind the puzzle clearly.
+Why does an exponential-growth lily pad pond that is full on day 30 reach half-full on day 29, not day 15?

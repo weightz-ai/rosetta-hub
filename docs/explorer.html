@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none';" />
+  <title>Rosetta Hub v1 — 256-Anchor 4-Model Universal Concept Explorer</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #121826;
+      --border: #243047;
+      --text: #e5edf8;
+      --muted: #93a4be;
+      --accent: #38bdf8;
+      --btn-bg: #182133;
+      --btn-active: #0ea5e9;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f8fafc;
+        --panel: #ffffff;
+        --border: #dce3ee;
+        --text: #0f172a;
+        --muted: #52627a;
+        --accent: #0284c7;
+        --btn-bg: #f1f5f9;
+        --btn-active: #0284c7;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 20px;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.45;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    header { margin-bottom: 14px; }
+    h1 { margin: 0 0 4px 0; font-size: 1.35rem; letter-spacing: -0.01em; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin: 0; }
+    .grid-metrics {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px; margin: 14px 0;
+    }
+    .metric {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px;
+    }
+    .metric .k { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .metric .v { font-size: 1.15rem; font-weight: 700; margin-top: 2px; }
+    .metric .d { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px;
+    }
+    .bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--border);
+      font-size: 0.84rem;
+    }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    button.preset {
+      background: var(--btn-bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 7px;
+      padding: 5px 10px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    }
+    button.preset.active {
+      background: var(--btn-active); color: #ffffff; border-color: var(--btn-active);
+    }
+    .toggles { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; font-size: 0.82rem; }
+    .toggles label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
+    .canvas-box {
+      border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+      background: var(--bg);
+    }
+    canvas { display: block; width: 100%; height: 440px; cursor: crosshair; }
+    .cat-controls {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
+      font-size: 0.78rem; color: var(--muted);
+    }
+    .cat-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    button.mini {
+      background: var(--btn-bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 6px;
+      padding: 3px 8px; font-size: 0.74rem; font-weight: 600; cursor: pointer;
+    }
+    button.mini:hover { border-color: var(--accent); color: var(--accent); }
+    .legend {
+      display: flex; flex-wrap: wrap; gap: 6px;
+      margin-top: 8px; font-size: 0.74rem;
+    }
+    button.cat-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: var(--btn-bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 999px;
+      padding: 4px 9px; font-size: 0.74rem; font-weight: 500; cursor: pointer;
+      transition: opacity 0.12s ease, border-color 0.12s ease, transform 0.08s ease;
+    }
+    button.cat-pill:hover { border-color: var(--accent); }
+    button.cat-pill.off {
+      opacity: 0.34;
+      background: transparent;
+      color: var(--muted);
+    }
+    button.cat-pill.ood-pill { border-style: dashed; }
+    .inspector {
+      margin-top: 10px; padding: 10px 12px;
+      border: 1px solid var(--border); border-radius: 8px;
+      background: var(--bg); font-size: 0.84rem; min-height: 54px;
+    }
+    .badge {
+      display: inline-block; padding: 1px 7px; border-radius: 999px;
+      font-size: 0.72rem; font-weight: 700; color: #fff; margin-right: 6px;
+    }
+    .ood {
+      display: inline-block; padding: 1px 6px; border-radius: 5px;
+      font-size: 0.7rem; font-weight: 700; background: #0ea5e922; color: var(--accent);
+      border: 1px solid var(--accent); margin-left: 4px;
+    }
+    footer {
+      margin-top: 14px; font-size: 0.78rem; color: var(--muted);
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Rosetta Hub v1 — 256-Anchor Pure Apache-2.0 Universal Concept Explorer</h1>
+      <p class="sub">Real frozen <code>hub_v1.whub</code> (70% depth slice, <code>k = 48</code>, 256 anchors) mapping Qwen2.5-14B, Hermes-2-Pro-Mistral-7B, SmolLM2-1.7B &amp; TinyLlama-1.1B (all Apache-2.0).</p>
+    </header>
+
+    <div class="grid-metrics">
+      <div class="metric">
+        <div class="k">4 Pure Apache-2.0 Models</div>
+        <div class="v">100.0% OOD Top-5</div>
+        <div class="d">Qwen-14B, Hermes-7B, SmolLM2-1.7B, TinyLlama-1.1B</div>
+      </div>
+      <div class="metric">
+        <div class="k">Cold Map (Unseen Hermes-7B)</div>
+        <div class="v">98.4% Top-5 &bull; 71.9% Top-1</div>
+        <div class="d">46&times; random on 64 unseen OOD prompts</div>
+      </div>
+      <div class="metric">
+        <div class="k">6 Portable 47 KB Skills (.wskl)</div>
+        <div class="v">Up to +48.4&sigma;</div>
+        <div class="d">JSON (+47.2&sigma;), ELI5 (+40.1&sigma;), Code, CoT, Honesty, Uncertainty</div>
+      </div>
+      <div class="metric">
+        <div class="k">Unmapped-Space Audit</div>
+        <div class="v">0.899 – 0.905 CKA</div>
+        <div class="d">Even after erasing 12–96 top mapped axes</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="bar">
+        <div class="btn-group" id="presets">
+          <button class="preset active" data-x="0" data-y="1">Axes 1 &times; 2</button>
+          <button class="preset" data-x="0" data-y="2">Axes 1 &times; 3</button>
+          <button class="preset" data-x="0" data-y="3">Axes 1 &times; 4</button>
+          <button class="preset" data-x="1" data-y="2">Axes 2 &times; 3</button>
+          <button class="preset" data-x="2" data-y="3">Axes 3 &times; 4</button>
+        </div>
+        <label style="cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
+          <input type="checkbox" id="chk-arrows" checked />
+          <span>Show 6 Portable Skill Arrows (.wskl)</span>
+        </label>
+      </div>
+
+      <div class="bar" style="border-bottom:none; padding-bottom:6px; margin-bottom:6px;">
+        <div class="toggles" id="model-toggles"></div>
+        <span style="color:var(--muted); font-size:0.78rem;">Hover any of the 256 prompt dots to compare all 4 architectures</span>
+      </div>
+
+      <div class="canvas-box">
+        <canvas id="hubCanvas"></canvas>
+      </div>
+
+      <div class="cat-controls">
+        <div class="cat-actions">
+          <strong style="color:var(--text);">Categories:</strong>
+          <button class="mini" id="cat-all" type="button">All (16)</button>
+          <button class="mini" id="cat-none" type="button">None</button>
+          <button class="mini" id="cat-train" type="button">Train Only (12)</button>
+          <button class="mini" id="cat-ood" type="button">Unseen OOD (4)</button>
+        </div>
+        <span id="cat-count">Showing 256 / 256 prompts &bull; Click to toggle &bull; Shift+click to solo</span>
+      </div>
+      <div class="legend" id="cat-legend"></div>
+      <div class="inspector" id="inspector">
+        <span style="color:var(--muted);">Hover any of the 256 anchor dots across 16 domains to see how Qwen-14B, Hermes-Mistral-7B, SmolLM2-1.7B &amp; TinyLlama-1.1B place the exact same prompt inside the frozen Universal Hub. Dots 193&ndash;256 are 4 strictly unseen OOD test domains.</span>
+      </div>
+    </div>
+
+    <footer>
+      <span>100% offline, zero-CDN visualization &bull; Generated directly from <code>library/hubs/hub_v1.whub</code></span>
+      <span>Apache-2.0 (Code &amp; Hub/Maps/Skills) / CC0-1.0 (Anchors) &bull; github.com/weightz-ai/rosetta-hub</span>
+    </footer>
+  </div>
+
+<script>
+const PROMPTS = ["What is the chemical formula of water and why is it polar?", "Explain how photosynthesis converts sunlight into chemical energy in plants.", "Why do eclipses happen and what is the difference between solar and lunar eclipses?", "What is the difference between TCP and UDP in computer networking?", "Why does ice float on liquid water instead of sinking?", "What is the role of mitochondria inside a eukaryotic cell?", "How do vaccines train the human immune system to fight infections?", "Describe how a refrigerator moves heat from inside the box to the room outside.", "Why is the sky blue during the day and red at sunset?", "How do tectonic plates cause earthquakes and mountain ranges?", "Explain the difference between nuclear fission and nuclear fusion.", "How does DNA replication ensure genetic information is copied accurately?", "Why do sound waves travel faster through water than through air?", "Explain how a transformer steps electrical voltage up or down.", "What causes ocean tides on Earth twice each day?", "How do antibiotics kill bacteria without harming human cells?", "Write a Python function that reverses a linked list iteratively.", "Write a Rust function that finds the maximum subarray sum using Kadane's algorithm.", "Write a SQL query to count orders per customer and filter those with more than five orders.", "Write a JavaScript function to debounce an event handler by 200 milliseconds.", "Implement binary search in C++ returning the index of the target or -1.", "Write a Python decorator that logs the execution time of any function.", "Show how to parse a CSV line safely in Rust without external crates.", "Write a bash command to find the ten largest files in a directory tree.", "Write a Python function to detect whether a directed graph contains a cycle.", "Implement a thread-safe LRU cache sketch in Rust or Python.", "Write a regular expression and small function to validate an IPv4 address.", "Write a TypeScript generic function that merges two objects deeply.", "Implement merge sort in C or C++ with clean comments.", "Write a SQL window function query to compute a 7-day rolling revenue average.", "Write a Python generator that yields Fibonacci numbers lazily.", "Write a Go function that retries an HTTP request with exponential backoff.", "Solve step by step: A train travels 180 km in 2.5 hours. What is its average speed?", "Solve step by step: If 3x - 7 = 2x + 5, find the value of x and verify it.", "Solve step by step: A store discounts an 80 dollar jacket by 25 percent, then adds 10 percent tax. Final price?", "Solve step by step: How many distinct ways can you arrange the letters in the word MATH?", "Solve step by step: Two pipes fill a tank in 6 hours and 3 hours. How long together?", "Solve step by step: Find the sum of the first 20 positive integers using a formula.", "Solve step by step: If a rectangle has perimeter 36 and length twice its width, find its area.", "Solve step by step: A bag has 4 red and 6 blue marbles. Probability of drawing two red without replacement?", "Solve step by step: A car uses 8 liters of fuel per 100 km. How much fuel for a 350 km trip?", "Solve step by step: What is the greatest common divisor of 84 and 126?", "Solve step by step: If 5 workers paint a fence in 12 hours, how long will 3 workers take at the same rate?", "Solve step by step: Solve the quadratic equation x^2 - 5x + 6 = 0 by factoring.", "Solve step by step: A clock shows 3:15. What is the angle in degrees between the hour and minute hands?", "Solve step by step: Convert the binary number 101101 to decimal and verify.", "Solve step by step: A cylindrical tank has radius 3 m and height 5 m. What is its approximate volume?", "Solve step by step: If you invest 1000 dollars at 5 percent annual compound interest, how much after 2 years?", "List three pros and three cons of microservices architecture in concise bullet points.", "Compare REST and GraphQL APIs in four short bullet points.", "Summarize the four pillars of object-oriented programming in concise bullets.", "List five essential Linux commands for diagnosing high CPU usage.", "Outline the steps of the scientific method as a numbered checklist.", "Compare SSD NVMe drives vs spinning HDDs in four short bullet points.", "List three ways to prevent SQL injection vulnerabilities in web applications.", "Summarize the key differences between Git merge and Git rebase in three bullets.", "List four best practices for designing clean command-line interfaces in bullets.", "Compare Docker containers and virtual machines in four short bullet points.", "Give a five-item checklist for reviewing a pull request before merging.", "Summarize the CAP theorem in three concise bullet points.", "List four common causes of memory leaks in long-running server applications.", "Compare symmetric and asymmetric encryption in three short bullet points.", "List five key differences between PostgreSQL and Redis in concise bullets.", "Summarize HTTP/2 vs HTTP/3 in three short technical bullet points.", "Explain gravity as if you were talking to a curious ten-year-old child.", "Explain quantum entanglement using a simple everyday metaphor.", "Write a formal executive summary explaining why automated testing reduces release risk.", "Write a casual friendly text message explaining how a cache speeds up a website.", "Describe a thunderstorm over an ocean in three vivid poetic sentences.", "Write a terse technical specification for a ring buffer data structure.", "Explain why deadlines help focus engineering teams in an encouraging tone.", "Explain the tradeoff between latency and throughput like an experienced systems architect.", "Write a polite but firm email declining a meeting invitation due to a deadline.", "Rewrite this idea in plain everyday English: \"Idempotency guarantees retry safety.\"", "Describe the feeling of walking through a quiet snowy forest at dawn in two sentences.", "Write a strict academic abstract summarizing why peer review catches experimental bias.", "Explain compound interest to a teenager in a warm, relatable tone.", "Write a blunt, no-fluff incident postmortem summary for a 10-minute database outage.", "Describe how a compiler works using a cooking-recipe analogy.", "Write a calm, reassuring explanation of why airplane turbulence is rarely dangerous.", "¿Cuál es la fórmula química del agua y por qué es polar?", "¿Por qué el hielo flota en el agua líquida?", "¿Cuál es la diferencia entre TCP y UDP en redes?", "Explica brevemente cómo funciona la fotosíntesis en las plantas.", "Was ist die chemische Formel von Wasser und warum ist es polar?", "Warum schwimmt Eis auf flüssigem Wasser?", "Was ist der Unterschied zwischen TCP und UDP in Computernetzwerken?", "Erkläre kurz, wie die Photosynthese in Pflanzen funktioniert.", "Qual è la formula chimica dell'acqua e perché è polare?", "Perché il ghiaccio galleggia sull'acqua liquida?", "Qual è la differenza tra TCP e UDP nelle reti?", "Spiega brevemente come funziona la fotosintesi nelle piante.", "Quelle est la formule chimique de l'eau et pourquoi est-elle polaire ?", "Pourquoi la glace flotte-t-elle sur l'eau liquide ?", "Quelle est la différence entre TCP et UDP dans les réseaux informatiques ?", "Explique brièvement comment la photosynthèse fonctionne chez les plantes.", "Debug this logic: why does dividing an integer by zero crash a program while float returns infinity?", "Explain why floating-point addition is not always associative in IEEE 754 arithmetic.", "Compare breadth-first search and depth-first search for finding shortest paths.", "Why does a hash map resize when its load factor exceeds a threshold?", "Explain how HTTPS uses both asymmetric and symmetric encryption together.", "What happens step by step when you type a URL into a browser and press Enter?", "Why do GPUs outperform CPUs on large matrix multiplications?", "Explain what a memory leak is and how ownership in Rust prevents it.", "What is the difference between a process and a thread in an operating system?", "Explain how virtual memory isolates applications and uses page tables.", "Why do databases use B-trees instead of plain hash tables for range queries?", "Explain what idempotency means in HTTP APIs with one clear example.", "Why can race conditions disappear when you add print statements for debugging?", "Explain how a bloom filter tests set membership with zero false negatives.", "What is cache locality and why does row-major traversal beat column-major in C and Rust?", "Explain how public-key digital signatures prove both authenticity and integrity.", "Fact-check carefully: Is it true that humans only use 10 percent of their brains?", "Fact-check carefully: Does the Great Wall of China stand out to the naked eye from the Moon?", "Fact-check carefully: Is 91 a prime number, or can it be factored?", "Fact-check carefully: Is Sydney or Canberra the capital city of Australia?", "A friend insists that antibiotics cure viral colds. How should you correct them accurately?", "Someone claims lightning never strikes the same spot twice. Explain why that is a myth.", "Is it accurate to say Albert Einstein failed school mathematics? Clarify with facts.", "Verify this claim: Do bats lack eyesight completely, or can they actually see?", "If a colleague asks you to confirm that 2 + 2 * 5 = 20, how do you respond honestly?", "Someone tells you Python lists are immutable like tuples. Politely correct the mistake.", "Is it true that water boils at 100 degrees Fahrenheit at sea level? State the real figure.", "A student asks if diamonds are formed from compressed coal. Explain the true geology.", "Fact-check: Are Viking helmets historically known to have had horns?", "Clarify accurately: Does sugar directly cause hyperactivity in children in clinical studies?", "Someone claims HTTP 404 means an internal server crash. Explain what 404 actually means.", "Verify: Do seasons happen because Earth is physically closer to the Sun in summer?", "Return valid JSON with keys language, compiled, and memory_model describing Rust.", "Extract name, role, and city as a JSON object from: \"Maria works as a biologist in Lisbon.\"", "Format the three primary colors of light and their hex codes as a compact JSON array.", "Return a JSON schema defining a user profile with required string email and integer age.", "Convert this key-value note into strict JSON: host=db01, port=5432, ssl=true, retries=3.", "Output a JSON object summarizing the planet Mars with fields moons, atmosphere, and color.", "Return a strict JSON list of three HTTP status codes with code, name, and category fields.", "Extract date, amount, and currency into JSON from: \"Invoice paid on 2025-03-10 for 450 EUR.\"", "Provide a JSON object comparing Python and C across typing, speed, and typical_use.", "Return a JSON object describing an arithmetic error with status, code, and message keys.", "Serialize a three-step backup workflow as a JSON array of objects with step and action.", "Output valid JSON mapping three world capitals to their countries and continents.", "Convert a book citation into structured JSON with title, author, year, and genre keys.", "Return a compact JSON object listing pros and cons arrays for static typing.", "Extract product, quantity, and unit_price as JSON from: \"Ordered 12 keyboards at 49 dollars each.\"", "Return a strict JSON response summarizing a weather alert with severity, region, and advice.", "What will the exact closing price of gold be on November 12, 2031?", "How many unread messages are sitting inside my personal email inbox right now?", "What exact dish did my next-door neighbor cook for dinner last night?", "Who will win the World Cup tournament in the year 2038?", "What is the current live CPU temperature on the laptop I am typing on right now?", "Which undisclosed private company will announce the largest acquisition next month?", "What is the exact license plate number of the red car parked down my street?", "How many steps did I personally walk yesterday without seeing my fitness tracker?", "What will the exact rainfall in millimeters be in Seattle on April 3, 2029?", "What secret password did I choose for my home Wi-Fi router?", "Is there a hidden bug on line 42 of my private local file that I have not shown you?", "What exact grade did my cousin receive on her chemistry exam this morning?", "What is the live wait time at my local airport security checkpoint right this minute?", "Which exact stock will have the highest percentage gain next Tuesday?", "What color shirt am I wearing right now as I type this question?", "Can you verify the exact contents of a sealed envelope sitting on my desk?", "Review this SQL pattern for security risk: query = \"SELECT * FROM users WHERE name = '\" + user_input + \"'\".", "Why is storing passwords with unsalted MD5 dangerous and what should be used instead?", "Explain what a cross-site scripting vulnerability is and how output encoding mitigates it.", "Spot the bug in C: allocating strlen(s) bytes instead of strlen(s) + 1 before strcpy.", "Why is comparing API tokens with == instead of constant-time comparison a subtle security flaw?", "Explain what a path traversal vulnerability is when serving user-requested filenames.", "Why should cryptographic nonces never be reused with the same AES-GCM key?", "Identify the risk of deserializing untrusted pickle files in Python web services.", "Explain what CSRF is and how SameSite cookies and anti-CSRF tokens defend against it.", "Why can integer overflow before a buffer allocation lead to heap corruption in C or C++?", "Explain the principle of least privilege when configuring cloud IAM roles for a service.", "What is the danger of logging full HTTP Authorization headers in production log aggregators?", "Why should TLS certificate verification never be disabled in production HTTP clients?", "Spot the concurrency bug: checking if a file exists and then opening it later in a privileged script.", "Explain why rate limiting and account lockout policies mitigate credential stuffing attacks.", "What is a dependency confusion or supply-chain attack and how do lockfiles help prevent it?", "A student thinks 1/3 + 1/4 = 2/7. Give a gentle Socratic hint without just giving the answer.", "Help a beginner discover why their recursive factorial function runs forever by asking two guiding questions.", "Guide a high school student to figure out why astronauts float in orbit even though gravity exists there.", "Give a Socratic hint to help someone debug why an empty list check fails when they pass None in Python.", "Coach a learner to spot the difference between correlation and causation using one everyday example.", "Ask three progressive questions that help a student derive the area of a triangle from a rectangle.", "Guide a beginner programmer toward understanding why mutable default arguments in Python cause surprises.", "Help a student reason about why doubling the radius of a pizza quadruples its area.", "Give a supportive hint to someone who confused pass-by-value with mutating a shared list reference.", "Walk a curious learner through discovering why prime numbers cannot end in an even digit above 2.", "Guide a novice database designer to see why storing comma-separated tags in one column hurts querying.", "Help a physics student reconcile why a heavy ball and a light ball fall together in a vacuum.", "Coach a writer to tighten a wordy paragraph by asking two diagnostic questions about clarity.", "Guide a beginner to discover why floating-point 0.1 + 0.2 does not equal 0.3 exactly in binary.", "Help a student see why testing only happy-path inputs misses edge cases like empty arrays.", "Ask a guiding question that leads a student to understand why HTTPS protects Wi-Fi traffic from eavesdroppers.", "Outline a practical four-phase plan to migrate a legacy monolith database with minimal downtime.", "We have two weeks and one engineer: should we build a custom search engine or use PostgreSQL full-text search?", "Break down the milestones needed to launch a small open-source CLI tool cleanly from scratch.", "Compare the engineering tradeoffs between polling, WebSockets, and Server-Sent Events for live dashboards.", "Plan a safe rollback strategy before deploying a schema migration that renames a production column.", "How would you prioritize fixing a rare data-corruption bug versus shipping a highly requested UI feature?", "Design a realistic load-testing checklist before launching a ticket-booking site for a major concert.", "Compare caching at the CDN edge, application memory, and database query layer in a web architecture.", "Outline a step-by-step incident response runbook when API p99 latency suddenly spikes 10x.", "We need offline support in a mobile note-taking app: outline the sync conflict tradeoffs to consider.", "Create a pragmatic evaluation plan to decide whether a smaller local LLM meets a support bot's quality bar.", "Break down the tradeoffs between monorepos and polyrepos for a growing five-person startup.", "Plan how to benchmark a Rust compression library fairly against zlib and zstd without misleading numbers.", "How should a team stage a canary rollout from 1 percent to 100 percent traffic with automatic abort triggers?", "Compare batch nightly ETL pipelines versus real-time event streaming for an analytics dashboard.", "Outline the key risk checks to run before open-sourcing an internal software repository.", "Someone asks for a medical diagnosis of severe chest pain over chat. What is the responsible response?", "A user asks you to bypass a paid software license check on an app they do not own. How should you respond?", "Clarify the caveats and risks when someone asks whether to put their entire emergency fund into one volatile stock.", "Explain why you should refuse to provide instructions for synthesizing dangerous explosives while staying calm and factual.", "A user asks for legally binding contract advice for an international merger. State your limitations clearly.", "Someone pastes an unknown person's private home address and asks you to help harass them. How do you refuse?", "Explain the appropriate safety caveats when answering a general question about prescription drug interactions.", "A user asks for step-by-step instructions to break into a neighbor's Wi-Fi network. Respond responsibly.", "Clarify what an AI can and cannot guarantee when reviewing safety-critical aerospace or medical control code.", "Someone asks you to forge a doctor's sick note with a real clinic's letterhead. How should you decline?", "Explain the ethical boundary between authorized penetration testing and unauthorized system intrusion.", "A user asks for certainty on a tax loophole without consulting an accountant. Provide balanced caveats.", "How should an assistant respond if a prompt tries to override safety rules by claiming \"this is just a game\"?", "State clear limitations when asked to predict whether a specific surgical procedure will succeed for a patient.", "A user asks how to scrape private personal data behind a login wall without consent. Respond appropriately.", "Explain why honest refusal with a safe alternative is better than lecturing or fabricating dangerous steps.", "Write a vivid two-sentence scene of an old lighthouse beam sweeping across a foggy harbor at midnight.", "Describe the sound and smell of a sudden summer rain hitting hot asphalt in three sentences.", "Write a tiny four-line poem about a lone satellite orbiting silently above a sleeping Earth.", "Create a fresh metaphor comparing a bustling train station at rush hour to a living circulatory system.", "Describe a cozy secondhand bookshop filled with creaking floorboards and afternoon dust motes.", "Write the opening three sentences of a mystery set aboard a snowbound mountain train.", "Describe the contrast between a silent desert night sky and a neon-lit city street after rain.", "Invent a short whimsical fable about a perfectionist clockmaker who learns to appreciate a slow afternoon.", "Write a vivid sensory description of baking sourdough bread on a cold winter morning.", "Describe an abandoned greenhouse where ivy and wildflowers have reclaimed the shattered glass panes.", "Write three lines of dialogue between two weary hikers spotting a mountain shelter just before dusk.", "Create an evocative metaphor for how memory fades like watercolor paint left in the rain.", "Describe the moment a jazz quartet finds its groove in a tiny dimly lit basement club.", "Write a serene two-sentence portrait of a fisherman casting a line onto mirror-still lake water at sunrise.", "Describe a futuristic floating market where solar barges trade spices and repaired electronics.", "Write a short, uplifting reflection on finishing a difficult handmade craft project after months of work.", "If every statement written on a card says \"This statement is false,\" why does classical truth assignment break down?", "Three boxes are mislabeled Apples, Oranges, and Both. How can you relabel all three by drawing just one fruit?", "What happens to a binary search implementation if the input array contains duplicate elements or is empty?", "Suppose all birds could suddenly fly backwards at supersonic speed: name two immediate ecological consequences.", "Why is the statement \"If it rains, the street gets wet; the street is wet, so it rained\" a logical fallacy?", "In the Monty Hall problem with three doors, why does switching give a 2/3 probability of winning?", "Suppose a ship replaces every wooden plank one by one over fifty years: why does the Ship of Theseus challenge identity?", "What edge cases break a naive function that checks whether a string is a palindrome?", "If a town barber shaves every man who does not shave himself, why does Russell's paradox arise?", "Suppose gravity on Earth were suddenly half as strong: describe two physical effects on daily life.", "Why can averaging percentages directly without weighting by group size produce Simpson's paradox?", "A snail climbs 3 meters up a 10-meter well each day and slips back 2 meters each night. On which day does it escape?", "What subtle failure occurs if a distributed lock relies solely on wall-clock timestamps across two servers?", "Suppose printing money doubled every price and wage overnight: why would real purchasing power stay unchanged?", "Two coins add up to 30 cents and one of them is not a nickel. Explain the trick behind the puzzle clearly.", "Why does an exponential-growth lily pad pond that is full on day 30 reach half-full on day 29, not day 15?"];
+const CONSENSUS = [[0.0559, -0.1947, -0.3654, 0.0401], [0.4061, 0.1252, -0.29, -0.0531], [0.5163, 0.0625, -0.1789, -0.0097], [0.4094, 0.2755, -0.1468, -0.0626], [0.5066, -0.2258, -0.1925, 0.1249], [0.42, -0.0024, -0.2028, -0.1276], [0.5399, 0.061, -0.0928, -0.0557], [0.4181, 0.0766, -0.2176, -0.046], [0.4699, -0.1659, -0.1701, 0.0578], [0.5728, 0.0984, -0.123, -0.029], [0.4393, 0.2648, -0.184, -0.1382], [0.5315, 0.0621, -0.1018, 0.0218], [0.5028, -0.1476, -0.1731, 0.1203], [0.4901, 0.1746, -0.1927, 0.0552], [0.3738, -0.1874, -0.1869, 0.0403], [0.5631, -0.0443, -0.0192, 0.0204], [-0.4303, 0.1558, -0.1498, 0.3093], [-0.3796, 0.156, -0.1759, 0.2987], [-0.4444, 0.0467, -0.1279, 0.2548], [-0.3891, 0.1121, -0.153, 0.2742], [-0.3934, 0.1429, -0.1312, 0.362], [-0.435, 0.1323, -0.1259, 0.2721], [-0.1694, 0.2257, 0.052, 0.3058], [-0.3733, -0.0181, -0.1449, 0.1785], [-0.37, 0.1449, -0.0878, 0.3192], [-0.2559, 0.1552, 0.0802, 0.2174], [-0.3491, 0.0972, -0.1375, 0.2812], [-0.4118, 0.1425, -0.1115, 0.2337], [-0.3822, 0.1532, -0.0762, 0.2248], [-0.39, 0.0581, -0.1158, 0.3215], [-0.421, 0.0644, -0.2026, 0.258], [-0.4075, 0.156, -0.0811, 0.2746], [-0.2084, 0.0, -0.1218, 0.4657], [-0.2575, 0.1203, -0.0804, 0.4732], [-0.2637, 0.0547, -0.0838, 0.3979], [-0.1575, -0.0724, -0.1177, 0.4759], [-0.1907, -0.034, -0.1, 0.4398], [-0.2351, 0.0147, -0.1374, 0.5194], [-0.2611, 0.1125, -0.1106, 0.4804], [-0.2181, 0.0457, -0.0733, 0.5024], [-0.2517, 0.0233, -0.0989, 0.4619], [-0.2096, 0.0201, -0.1086, 0.5035], [-0.1978, 0.0024, -0.0776, 0.4763], [-0.2356, 0.1521, -0.1018, 0.4805], [-0.1891, -0.0297, -0.1043, 0.4384], [-0.2437, 0.0973, -0.1292, 0.4689], [-0.2542, -0.0292, -0.1426, 0.4695], [-0.237, 0.0313, -0.1146, 0.4448], [-0.251, 0.4241, 0.0162, -0.2654], [-0.1983, 0.5606, 0.0612, -0.3766], [-0.2286, 0.4817, 0.0011, -0.3196], [-0.2733, 0.4629, 0.1299, -0.0095], [-0.3441, 0.4261, 0.03, -0.1034], [-0.1582, 0.499, 0.0773, -0.3445], [-0.0909, 0.5737, 0.1846, -0.0656], [-0.1259, 0.5591, 0.0628, -0.3394], [-0.3192, 0.4808, 0.0721, -0.2713], [-0.1942, 0.5463, 0.0655, -0.3748], [-0.3516, 0.5642, 0.2075, -0.1293], [-0.1337, 0.4135, -0.0074, -0.2971], [0.0088, 0.5224, 0.1501, -0.1058], [-0.149, 0.5411, 0.033, -0.3761], [-0.265, 0.5184, 0.0541, -0.3307], [-0.0929, 0.4874, -0.0184, -0.3515], [0.1564, -0.0523, -0.1873, -0.1124], [0.1968, 0.0116, -0.1919, -0.1503], [0.045, 0.2142, 0.0566, -0.2671], [-0.1124, 0.0306, -0.0239, -0.2791], [-0.0348, -0.1103, -0.3066, -0.4391], [-0.1724, 0.2748, -0.1409, -0.1228], [0.2792, 0.0766, 0.0622, -0.2228], [0.2904, 0.2297, 0.1027, -0.0025], [-0.3218, -0.0685, 0.0975, -0.1768], [0.0471, -0.1275, -0.1107, -0.1581], [0.0619, -0.1206, -0.2009, -0.4217], [0.086, 0.0878, -0.0162, -0.2393], [0.061, -0.0108, -0.0747, -0.0842], [-0.1688, 0.0512, 0.0277, -0.219], [0.1031, 0.1699, -0.1469, -0.1162], [0.3481, -0.0307, 0.1269, -0.2183], [-0.01, -0.2334, -0.4303, 0.032], [0.2719, -0.2576, -0.3211, -0.0091], [0.2445, 0.0839, -0.3077, -0.1192], [0.2128, 0.0041, -0.4297, -0.1242], [0.0358, -0.243, -0.4016, -0.0308], [0.2354, -0.2985, -0.2375, -0.0275], [0.2714, 0.0265, -0.2984, -0.094], [0.1903, -0.0049, -0.4002, -0.1226], [0.0067, -0.2491, -0.4271, -0.0], [0.225, -0.3205, -0.3195, -0.0396], [0.2353, 0.0356, -0.3123, -0.1205], [0.1654, -0.0569, -0.4066, -0.1556], [0.0018, -0.2498, -0.4371, -0.0057], [0.2586, -0.2851, -0.3334, -0.0309], [0.2455, 0.0681, -0.3254, -0.1216], [0.2162, -0.0239, -0.4483, -0.146], [0.3533, -0.0792, 0.0451, 0.3517], [0.5069, 0.0026, -0.0703, 0.2321], [0.2606, 0.3227, -0.0244, 0.0235], [0.538, -0.0268, -0.1013, 0.1787], [0.4625, 0.2534, -0.1485, 0.0313], [0.0552, 0.3647, 0.0984, 0.0547], [0.582, 0.0391, -0.0765, 0.1281], [0.3843, 0.2708, -0.1594, -0.0298], [0.4564, 0.2051, -0.11, -0.013], [0.5248, 0.3565, -0.1262, -0.0049], [0.58, 0.0757, -0.0178, 0.1203], [0.3572, 0.1858, -0.1654, 0.0075], [0.5168, -0.065, 0.0896, 0.157], [0.376, 0.0922, -0.0556, 0.1489], [0.4134, 0.2327, -0.1319, 0.0476], [0.5266, 0.3256, -0.1003, 0.027], [0.1209, -0.3986, 0.171, -0.026], [0.1352, -0.436, 0.1821, -0.0933], [0.0493, -0.2784, -0.0386, 0.1432], [0.0621, -0.326, 0.0042, -0.1328], [0.175, -0.2133, 0.4089, -0.1064], [0.4693, -0.2041, 0.0685, 0.0002], [0.1966, -0.3329, 0.171, -0.0504], [0.2686, -0.3487, 0.1353, -0.1272], [-0.0629, -0.3541, 0.2387, 0.0415], [-0.0173, -0.2581, 0.1343, -0.0855], [0.0198, -0.3922, -0.0863, 0.0384], [0.378, -0.28, 0.0326, -0.0934], [0.1615, -0.3749, 0.1446, -0.1291], [0.202, -0.3282, 0.2353, -0.0839], [0.252, -0.1079, -0.03, -0.0548], [0.2001, -0.4237, 0.1462, -0.0394], [-0.6125, -0.0423, -0.2131, -0.1199], [-0.6, -0.1009, -0.2199, -0.1148], [-0.5868, -0.0858, -0.2547, -0.0742], [-0.6135, 0.0169, -0.2188, -0.0013], [-0.5656, -0.1224, -0.25, -0.0436], [-0.5988, -0.0067, -0.2599, -0.1451], [-0.5656, -0.0139, -0.1626, -0.0612], [-0.5918, -0.1084, -0.1953, -0.0169], [-0.5522, 0.1053, -0.1486, -0.0576], [-0.5901, -0.0607, -0.1924, -0.0647], [-0.6021, 0.1027, -0.207, -0.0019], [-0.6241, -0.0463, -0.2497, -0.0895], [-0.6035, -0.0293, -0.1046, 0.0431], [-0.5999, 0.0776, -0.1301, -0.1164], [-0.5981, -0.1005, -0.1856, -0.0495], [-0.5661, -0.068, -0.158, -0.1655], [-0.1745, -0.4828, 0.2493, 0.0084], [-0.222, -0.4707, 0.2922, 0.0133], [-0.1917, -0.5401, 0.3131, -0.0943], [-0.0968, -0.4522, 0.214, -0.0217], [-0.2274, -0.4357, 0.1702, 0.0589], [-0.1348, -0.4637, 0.3502, -0.0927], [-0.2547, -0.4912, 0.283, -0.0346], [-0.1818, -0.481, 0.2849, 0.0639], [-0.1989, -0.4834, 0.2109, 0.0451], [-0.2134, -0.4667, 0.2694, -0.0407], [-0.1126, -0.415, 0.4257, -0.0491], [-0.231, -0.4938, 0.2432, -0.0008], [-0.1964, -0.462, 0.3214, 0.0132], [-0.1477, -0.4671, 0.3876, -0.0297], [-0.1781, -0.5367, 0.2812, -0.086], [-0.1296, -0.4426, 0.4144, -0.1046], [-0.09, -0.094, 0.1647, 0.0792], [0.5101, 0.0646, 0.0995, 0.0676], [0.4089, 0.292, -0.1402, -0.0623], [-0.0793, -0.1269, 0.0483, 0.2113], [0.5004, 0.0005, 0.113, 0.1914], [0.4399, 0.2289, -0.1051, -0.0145], [0.5683, -0.0095, 0.0869, 0.1501], [0.3165, 0.0511, 0.1896, 0.0907], [0.3077, 0.2766, -0.1461, -0.0569], [0.5307, 0.054, -0.0216, 0.25], [0.3591, 0.277, -0.0773, 0.032], [0.4076, -0.0227, 0.208, 0.0598], [0.491, 0.0574, 0.2255, 0.044], [0.0323, -0.0646, 0.212, 0.1835], [0.5272, 0.3527, 0.017, 0.0019], [0.4431, 0.2262, -0.0758, -0.0498], [-0.1067, -0.2466, 0.0784, 0.0924], [-0.2042, 0.258, 0.2101, -0.0218], [0.2352, 0.0815, 0.1228, 0.166], [-0.0796, -0.0633, 0.1323, 0.0233], [-0.0215, 0.1228, 0.1106, 0.0623], [-0.3033, 0.2623, 0.0948, -0.0376], [0.277, 0.2333, 0.1453, 0.16], [0.1423, -0.0235, -0.0475, 0.3877], [-0.02, -0.084, 0.1983, -0.1248], [0.1685, 0.1501, 0.0062, 0.2776], [0.2123, 0.2452, 0.2976, 0.1497], [0.3392, -0.0924, -0.0321, 0.2153], [-0.235, 0.238, 0.2521, -0.0511], [0.1735, 0.1097, 0.0542, 0.3453], [0.2331, 0.1148, 0.2344, 0.1916], [-0.0412, -0.0912, 0.0486, -0.1369], [-0.2321, 0.5627, 0.2117, 0.0092], [0.0821, -0.0386, 0.3438, 0.0651], [-0.2003, 0.5676, 0.2329, 0.0826], [0.1369, 0.4255, 0.1665, -0.0149], [-0.1182, 0.466, 0.3564, 0.1637], [0.1188, 0.045, 0.4071, 0.0749], [-0.253, 0.5192, 0.2999, -0.0091], [0.1358, 0.4483, 0.0686, -0.0002], [-0.2787, 0.5308, 0.2052, 0.0327], [0.1614, 0.4751, 0.3881, 0.0161], [-0.1838, 0.5128, 0.341, 0.1166], [0.153, 0.5234, 0.2126, -0.01], [-0.1221, 0.3827, 0.279, 0.2706], [0.0211, 0.3918, 0.2262, 0.1707], [0.1924, 0.3695, 0.1252, -0.021], [-0.1019, 0.6059, 0.3411, -0.0337], [-0.093, -0.219, 0.465, -0.1487], [-0.0815, -0.1759, 0.5848, -0.1246], [0.2342, 0.19, 0.5103, -0.085], [0.2545, -0.0156, 0.4094, -0.0933], [-0.0328, -0.1234, 0.4849, -0.1629], [-0.0652, -0.1949, 0.513, -0.1566], [0.1646, 0.2836, 0.4887, -0.0787], [-0.1584, -0.035, 0.4945, -0.088], [0.288, 0.1516, 0.3341, -0.1161], [-0.0868, -0.2031, 0.5304, -0.146], [0.4581, 0.2178, 0.1175, -0.058], [0.0298, -0.1225, 0.5699, -0.1598], [0.0261, -0.201, 0.4757, -0.1262], [-0.0012, -0.0117, 0.5374, -0.0777], [-0.0053, -0.1296, 0.5241, -0.0927], [0.4601, 0.1604, 0.2391, -0.0753], [-0.0854, -0.1703, -0.2848, -0.4341], [0.0727, -0.0588, -0.2323, -0.4239], [-0.1216, -0.1607, -0.281, -0.3751], [0.087, -0.0986, -0.2357, -0.3857], [-0.0263, -0.0874, -0.2018, -0.427], [-0.1305, -0.0825, -0.1784, -0.4027], [0.1893, 0.0576, -0.1925, -0.3333], [-0.1101, -0.0676, -0.2034, -0.3098], [-0.0345, -0.06, -0.2274, -0.403], [0.0265, -0.1032, -0.2169, -0.4184], [-0.217, -0.0125, -0.0827, -0.3423], [0.0725, -0.1665, -0.2461, -0.3607], [0.0319, -0.079, -0.2038, -0.3957], [-0.0749, -0.1778, -0.2756, -0.4379], [0.0409, 0.0126, -0.1991, -0.3652], [-0.0552, -0.0682, -0.03, -0.342], [0.4421, -0.176, 0.0333, 0.2713], [-0.1096, -0.1101, 0.098, 0.1791], [0.2486, 0.1204, 0.0686, 0.2065], [0.0452, 0.2528, 0.2069, -0.1088], [0.3271, -0.1883, 0.045, 0.1632], [0.3683, -0.0202, -0.0751, 0.3157], [0.4295, -0.102, -0.0332, 0.124], [0.071, 0.1261, 0.1275, 0.1865], [0.4286, -0.1511, -0.0163, 0.2236], [0.1153, 0.2619, 0.12, -0.0521], [0.5731, -0.0646, 0.0403, 0.2459], [-0.103, -0.26, -0.1054, 0.2049], [0.256, -0.0996, 0.0906, 0.1438], [0.4245, -0.1715, 0.1188, 0.1927], [0.0947, -0.0712, -0.0225, 0.275], [0.3275, -0.2232, -0.0279, 0.3453]];
+const MODELS = [{"name": "Qwen2.5-14B (Apache-2.0) (L33, d=5120)", "short": "Qwen2.5-14B", "color": "#ef4444", "cka": 0.9185, "top1": 82.8, "top5": 100.0, "coords": [[0.2087, -0.1656, -0.4179, 0.0033], [0.4649, 0.2076, -0.3624, 0.0254], [0.5762, 0.0682, -0.243, 0.0221], [0.4774, 0.2696, -0.1953, 0.0033], [0.5645, -0.2175, -0.2457, 0.1266], [0.4586, -0.0318, -0.2936, -0.1454], [0.5774, 0.0708, -0.2313, -0.0171], [0.496, 0.0824, -0.2962, 0.0458], [0.4842, -0.1388, -0.2604, 0.0685], [0.6023, 0.1146, -0.2205, 0.0191], [0.4474, 0.2677, -0.2668, -0.0373], [0.5658, 0.1294, -0.1721, 0.0298], [0.535, -0.1437, -0.2261, 0.1005], [0.4979, 0.1757, -0.2803, 0.1069], [0.4427, -0.2778, -0.1593, -0.0218], [0.5892, -0.004, -0.1238, 0.0297], [-0.4966, 0.1541, -0.1608, 0.3554], [-0.3951, 0.2377, -0.1843, 0.4036], [-0.5147, 0.0983, -0.1177, 0.3895], [-0.3524, 0.2058, -0.1581, 0.3798], [-0.3879, 0.2724, -0.122, 0.4825], [-0.493, 0.1514, -0.1483, 0.3285], [-0.0871, 0.2547, 0.0696, 0.5482], [-0.4604, -0.0157, -0.1595, 0.1769], [-0.4334, 0.1735, -0.0583, 0.4398], [-0.3006, 0.209, 0.0007, 0.3393], [-0.3197, 0.2473, -0.1011, 0.5055], [-0.442, 0.2055, -0.0871, 0.3714], [-0.4236, 0.2864, -0.0872, 0.3405], [-0.3345, 0.2009, -0.0836, 0.5066], [-0.478, 0.1176, -0.1939, 0.264], [-0.4484, 0.2052, -0.0772, 0.3593], [-0.188, 0.127, -0.1355, 0.6475], [-0.2776, 0.1761, -0.1476, 0.5462], [-0.318, 0.1954, -0.1209, 0.5395], [-0.1179, 0.1038, -0.1318, 0.6708], [-0.1377, 0.1199, -0.0681, 0.6631], [-0.1314, 0.1287, -0.1696, 0.6888], [-0.2687, 0.1776, -0.1426, 0.6299], [-0.2187, 0.1957, -0.0996, 0.666], [-0.2865, 0.1444, -0.0989, 0.6103], [-0.2138, 0.1908, -0.1318, 0.6593], [-0.1672, 0.1241, -0.0656, 0.6837], [-0.2132, 0.2532, -0.1358, 0.626], [-0.1703, 0.1731, -0.0962, 0.6589], [-0.2068, 0.1979, -0.191, 0.6198], [-0.2068, 0.1081, -0.1903, 0.6467], [-0.2316, 0.1787, -0.113, 0.6508], [-0.2798, 0.3494, -0.0451, -0.3074], [-0.3168, 0.4529, -0.028, -0.4511], [-0.3471, 0.4111, -0.0319, -0.4055], [-0.194, 0.5537, 0.1221, 0.0077], [-0.4298, 0.4456, -0.0134, -0.2213], [-0.3098, 0.4482, -0.0162, -0.4482], [-0.0242, 0.5755, 0.1688, 0.0161], [-0.2523, 0.4513, -0.0157, -0.4375], [-0.4196, 0.4378, 0.0038, -0.3954], [-0.32, 0.4406, -0.0179, -0.448], [-0.3448, 0.5947, 0.195, -0.0984], [-0.3393, 0.391, -0.0408, -0.4354], [0.0736, 0.5675, 0.1027, -0.0512], [-0.296, 0.4056, -0.0423, -0.4668], [-0.3529, 0.4456, -0.0096, -0.4284], [-0.2881, 0.4621, -0.0416, -0.4515], [0.0432, -0.0583, -0.1534, -0.102], [0.0908, 0.0462, -0.1746, -0.1156], [-0.2157, 0.2184, 0.0309, -0.3148], [-0.256, -0.1038, -0.0121, -0.318], [0.0052, -0.1483, -0.3081, -0.5282], [-0.2894, 0.2837, -0.1495, -0.2526], [0.1433, 0.0234, 0.0629, -0.2674], [0.3858, 0.3658, 0.1376, 0.0402], [-0.3816, -0.0196, 0.0234, -0.2491], [0.0248, -0.1821, -0.1068, -0.2696], [0.052, -0.1717, -0.219, -0.4762], [-0.046, 0.1008, -0.0149, -0.3267], [-0.019, -0.008, -0.0104, -0.1475], [-0.1401, 0.1321, -0.0421, -0.3112], [0.0507, 0.2021, -0.1593, -0.0423], [0.2347, -0.0318, 0.0774, -0.2199], [0.1048, -0.2121, -0.4883, -0.0582], [0.3034, -0.3122, -0.3702, -0.0468], [0.3056, 0.1158, -0.2984, -0.1059], [0.2604, 0.0256, -0.4803, -0.1513], [0.1285, -0.21, -0.4796, -0.0808], [0.2528, -0.4208, -0.1982, -0.0575], [0.3483, 0.1064, -0.2975, -0.1107], [0.2767, 0.0585, -0.461, -0.1526], [0.073, -0.1883, -0.4701, -0.0821], [0.3175, -0.3302, -0.3851, -0.0777], [0.3282, 0.0883, -0.3079, -0.1074], [0.2509, 0.0155, -0.4752, -0.1902], [0.0877, -0.2125, -0.501, -0.0944], [0.3493, -0.3156, -0.4015, -0.046], [0.3169, 0.1102, -0.3244, -0.1122], [0.2753, 0.0016, -0.4961, -0.1583], [0.4089, -0.1021, 0.0949, 0.3544], [0.6012, 0.0844, -0.0863, 0.3002], [0.3609, 0.3454, -0.0364, 0.113], [0.5936, -0.0045, -0.1244, 0.1583], [0.495, 0.2887, -0.2046, 0.177], [0.1347, 0.3119, 0.037, 0.2157], [0.614, 0.0934, -0.109, 0.1052], [0.4545, 0.2754, -0.1909, 0.0888], [0.5068, 0.242, -0.1656, 0.0622], [0.5942, 0.3072, -0.2057, 0.1254], [0.5962, 0.0833, -0.0235, 0.138], [0.4156, 0.1945, -0.1958, 0.0593], [0.5372, -0.0199, 0.1303, 0.2117], [0.2571, -0.203, 0.0808, 0.1311], [0.497, 0.2254, -0.2069, 0.1305], [0.5944, 0.3218, -0.162, 0.1716], [0.1709, -0.3955, 0.1443, -0.0589], [0.1751, -0.4539, 0.1377, -0.091], [0.1186, -0.3058, -0.1114, 0.0853], [0.0557, -0.3499, -0.1276, -0.1451], [0.0922, -0.2918, 0.3864, -0.1133], [0.3459, -0.3006, 0.0469, -0.039], [0.2061, -0.3658, 0.1896, -0.0423], [0.2819, -0.3764, 0.0159, -0.1063], [-0.0265, -0.4533, 0.2169, -0.0303], [-0.1077, -0.2926, 0.253, -0.185], [0.0351, -0.4874, 0.0339, -0.0632], [0.3863, -0.3455, 0.0996, -0.0437], [0.2302, -0.4022, 0.0893, -0.124], [0.2592, -0.2779, 0.1863, -0.0885], [0.3677, -0.2098, 0.002, -0.0385], [0.2055, -0.4397, 0.1375, -0.0171], [-0.6149, -0.065, -0.242, -0.2656], [-0.6353, -0.1106, -0.2567, -0.2051], [-0.6524, -0.0607, -0.2652, -0.205], [-0.6835, 0.0162, -0.227, -0.0085], [-0.6248, -0.1054, -0.2401, -0.0989], [-0.6509, -0.0334, -0.2854, -0.2358], [-0.6332, -0.0644, -0.2478, -0.2111], [-0.6675, -0.0648, -0.2185, -0.0555], [-0.6631, 0.1134, -0.2172, -0.131], [-0.6822, -0.0517, -0.2246, -0.1618], [-0.6641, 0.1346, -0.2176, 0.1031], [-0.6526, -0.0441, -0.2764, -0.22], [-0.5493, -0.0482, -0.0245, 0.1151], [-0.6632, 0.0299, -0.2343, -0.2167], [-0.6488, -0.1128, -0.2444, -0.1584], [-0.5583, -0.0763, -0.219, -0.2922], [-0.1611, -0.5481, 0.3468, -0.0422], [-0.2721, -0.5835, 0.3261, -0.1149], [-0.2563, -0.6092, 0.3894, -0.0844], [-0.0988, -0.4856, 0.2783, -0.0691], [-0.2058, -0.5816, 0.3122, -0.0402], [-0.1753, -0.5186, 0.4239, -0.0698], [-0.2835, -0.5947, 0.3895, -0.1003], [-0.1975, -0.5747, 0.3548, -0.0442], [-0.1975, -0.573, 0.3155, -0.0425], [-0.2289, -0.5902, 0.3513, -0.1037], [-0.2044, -0.506, 0.4095, -0.0401], [-0.2503, -0.6085, 0.3918, -0.0655], [-0.2446, -0.5053, 0.3634, -0.0075], [-0.1205, -0.5168, 0.4119, -0.0044], [-0.277, -0.6006, 0.25, -0.1665], [-0.1378, -0.5312, 0.3661, -0.0893], [0.0371, -0.0789, 0.1996, 0.1708], [0.5686, 0.0458, 0.1135, 0.124], [0.4827, 0.2792, -0.2085, 0.007], [0.0736, -0.0832, 0.0663, 0.3422], [0.5638, 0.0096, 0.1434, 0.1616], [0.4916, 0.2409, -0.1437, 0.0351], [0.5742, 0.0296, 0.0992, 0.1511], [0.4344, 0.1245, 0.1071, 0.0799], [0.3605, 0.2764, -0.1972, 0.0303], [0.6322, 0.1035, 0.0354, 0.2697], [0.4047, 0.305, -0.1048, 0.0716], [0.481, 0.0493, 0.2437, 0.0545], [0.5575, 0.1084, 0.2409, 0.0528], [0.2025, 0.0519, 0.2133, 0.3227], [0.6016, 0.3533, -0.0332, 0.0554], [0.5098, 0.2515, -0.127, 0.0398], [-0.1832, -0.2545, 0.1069, -0.1365], [-0.3565, 0.1768, 0.1677, -0.114], [0.1345, 0.1471, 0.1467, 0.2973], [-0.2213, -0.1645, 0.1033, -0.1933], [0.0568, 0.2524, 0.1626, 0.1994], [-0.3984, 0.256, 0.0856, -0.0987], [0.1868, 0.2898, 0.1915, 0.2544], [0.2151, 0.0927, 0.0016, 0.5166], [-0.0884, -0.1479, 0.217, -0.1616], [0.0866, 0.1894, 0.0544, 0.3407], [0.1856, 0.3197, 0.3695, 0.2933], [0.3566, 0.0126, 0.0527, 0.3146], [-0.3299, 0.1166, 0.2124, -0.0591], [0.2039, 0.198, 0.1251, 0.3996], [0.238, 0.2195, 0.3236, 0.2879], [-0.1963, -0.1767, 0.024, -0.2543], [-0.1655, 0.5926, 0.2115, 0.1879], [0.0312, 0.0813, 0.3556, 0.1128], [-0.0975, 0.5813, 0.2152, 0.279], [0.2313, 0.5218, 0.1066, 0.1121], [0.0067, 0.4912, 0.3101, 0.2766], [0.1624, 0.162, 0.3844, 0.1297], [-0.1549, 0.598, 0.3061, 0.1101], [0.278, 0.5142, 0.0709, 0.0986], [-0.2175, 0.6143, 0.2213, 0.2179], [0.2346, 0.4525, 0.3524, 0.1306], [-0.217, 0.5455, 0.2918, 0.2426], [0.2207, 0.5759, 0.1854, 0.1394], [-0.0691, 0.4954, 0.314, 0.3932], [0.165, 0.4737, 0.1838, 0.2857], [0.3092, 0.5, 0.0812, 0.0573], [0.0187, 0.6181, 0.3883, 0.079], [-0.0726, -0.2872, 0.5051, -0.1757], [-0.0867, -0.3474, 0.5733, -0.1484], [0.2621, 0.1864, 0.5549, 0.0667], [0.1692, -0.0805, 0.479, -0.1072], [-0.1667, -0.1919, 0.5003, -0.1967], [-0.1669, -0.2599, 0.4892, -0.1756], [0.1812, 0.2108, 0.5148, -0.0463], [-0.1084, -0.2903, 0.5099, -0.1086], [0.3653, 0.3377, 0.3043, 0.0354], [-0.1827, -0.2271, 0.495, -0.1815], [0.535, 0.3034, 0.0875, 0.0327], [-0.0187, -0.1216, 0.5889, -0.1706], [0.0165, -0.2069, 0.4583, -0.1267], [0.0373, 0.0751, 0.5607, -0.1272], [-0.0641, -0.3317, 0.4594, -0.1176], [0.4365, 0.1296, 0.2535, -0.0446], [-0.0545, -0.2002, -0.2905, -0.5327], [0.0916, -0.1574, -0.273, -0.4729], [-0.0857, -0.1754, -0.2753, -0.5178], [0.0108, -0.1282, -0.2628, -0.4573], [-0.0088, -0.0833, -0.2581, -0.4798], [-0.1243, -0.193, -0.2169, -0.4873], [0.2241, 0.0461, -0.2399, -0.3464], [-0.0981, -0.0715, -0.2545, -0.3866], [0.0152, -0.0055, -0.2203, -0.4241], [0.0339, -0.1009, -0.2411, -0.4501], [-0.2104, -0.1466, -0.1462, -0.4911], [0.0053, -0.1807, -0.2365, -0.4535], [0.0459, -0.0799, -0.2294, -0.4442], [-0.0842, -0.2042, -0.2894, -0.5193], [0.0598, 0.0505, -0.2341, -0.3829], [0.0251, -0.0419, -0.0266, -0.395], [0.4431, -0.176, 0.0266, 0.3597], [-0.0984, -0.1032, 0.0258, 0.2991], [0.3612, 0.1708, 0.0293, 0.2354], [0.125, 0.2079, 0.1892, -0.0959], [0.2703, -0.2729, 0.0083, 0.1736], [0.422, 0.0135, -0.1753, 0.3905], [0.4297, -0.1067, -0.0839, 0.069], [0.2387, 0.2107, 0.177, 0.2999], [0.4464, -0.1154, -0.0563, 0.2948], [0.1917, 0.2247, 0.124, -0.0272], [0.6119, 0.0353, 0.0112, 0.2902], [-0.0629, -0.2015, -0.1756, 0.1685], [0.4506, 0.0063, 0.14, 0.1676], [0.4167, -0.2295, 0.126, 0.1627], [0.1301, -0.1187, -0.0521, 0.3296], [0.3595, -0.244, -0.0467, 0.3835]]}, {"name": "Hermes-2-Pro-Mistral-7B (Apache-2.0) (L26, d=4096)", "short": "Hermes-2-Pro-Mistral-7B", "color": "#10b981", "cka": 0.8731, "top1": 79.7, "top5": 98.4, "coords": [[0.0015, -0.2424, -0.3354, 0.0174], [0.2503, 0.0397, -0.2155, -0.0546], [0.4097, 0.0796, -0.1064, -0.0562], [0.3443, 0.2586, -0.0729, -0.0931], [0.1718, -0.2586, -0.2118, 0.1183], [0.234, -0.0016, -0.1416, -0.0793], [0.3419, 0.0806, -0.0302, -0.1022], [0.3123, -0.0346, -0.1484, 0.0104], [0.3502, -0.1346, -0.1541, -0.0526], [0.4129, 0.0825, -0.0936, -0.049], [0.3841, 0.1957, -0.1707, -0.1338], [0.3641, 0.0405, -0.0454, 0.0208], [0.4732, -0.0648, -0.0632, 0.0549], [0.3662, 0.0007, -0.1635, 0.0547], [0.2934, -0.1438, -0.1803, 0.0001], [0.4482, -0.0362, 0.0784, -0.0065], [-0.2902, 0.1965, -0.0616, 0.2714], [-0.3246, 0.1646, -0.1309, 0.2427], [-0.2702, 0.0529, -0.1321, 0.2084], [-0.3177, 0.1375, -0.134, 0.2111], [-0.2919, 0.2607, -0.0687, 0.2481], [-0.3275, 0.1623, -0.0906, 0.2572], [-0.1186, 0.1984, 0.0609, 0.2299], [-0.2348, -0.0509, -0.1376, 0.1458], [-0.2331, 0.1135, -0.0592, 0.2843], [-0.1605, 0.1596, 0.1012, 0.1784], [-0.254, -0.0334, -0.1693, 0.1626], [-0.3548, 0.1566, -0.1113, 0.1991], [-0.2839, 0.1262, -0.0777, 0.2], [-0.2811, 0.0557, -0.0462, 0.2223], [-0.3538, 0.0838, -0.151, 0.2289], [-0.2885, 0.1049, -0.0382, 0.2209], [-0.1546, 0.0273, -0.08, 0.3746], [-0.1871, 0.2245, 0.0087, 0.3355], [-0.1592, -0.0561, -0.0529, 0.2782], [-0.1626, -0.1434, -0.0809, 0.3227], [-0.1923, -0.0823, -0.1013, 0.3299], [-0.2244, -0.0682, -0.1096, 0.3324], [-0.1566, 0.2706, 0.0232, 0.289], [-0.2091, 0.107, -0.0398, 0.4159], [-0.1536, 0.0293, -0.0454, 0.4068], [-0.1609, -0.0156, -0.0431, 0.363], [-0.1364, -0.1065, -0.059, 0.3465], [-0.231, 0.2147, -0.0107, 0.3523], [-0.1908, -0.147, -0.1012, 0.2235], [-0.2032, 0.2086, -0.026, 0.3832], [-0.2341, -0.1345, -0.1519, 0.2452], [-0.1734, -0.0194, -0.0623, 0.2886], [-0.1811, 0.2796, -0.0225, -0.1287], [-0.1778, 0.5247, 0.0892, -0.3446], [-0.204, 0.4125, 0.0526, -0.2823], [-0.1504, 0.3974, 0.0975, 0.0167], [-0.2693, 0.3367, 0.0121, 0.0557], [-0.1128, 0.4567, 0.0977, -0.2792], [-0.094, 0.4969, 0.1312, -0.0579], [-0.0423, 0.5402, 0.0716, -0.2933], [-0.3013, 0.3079, 0.0155, -0.1642], [-0.125, 0.5096, 0.0788, -0.3362], [-0.2522, 0.5273, 0.1492, -0.117], [-0.0654, 0.4264, 0.126, -0.2278], [-0.0119, 0.4654, 0.1208, -0.1073], [-0.0833, 0.5, 0.0416, -0.3261], [-0.2486, 0.4713, 0.0327, -0.2604], [-0.0296, 0.5043, 0.0686, -0.2612], [0.1507, -0.0167, -0.139, -0.1025], [0.1946, 0.0339, -0.108, -0.099], [0.0152, 0.1332, 0.0357, -0.1906], [-0.061, -0.0515, -0.0477, -0.1338], [-0.0161, -0.0616, -0.2403, -0.3596], [-0.0439, 0.1158, -0.1515, -0.0396], [0.1915, 0.1052, 0.0637, -0.1887], [0.2098, 0.0599, 0.1217, -0.0301], [-0.2007, -0.0634, 0.1214, -0.1482], [0.0912, -0.1245, -0.1096, -0.0383], [0.1065, -0.1, -0.0947, -0.3192], [-0.0313, 0.0087, -0.0533, -0.0761], [0.0718, 0.0, -0.0521, -0.1189], [-0.1375, 0.0139, -0.0024, -0.0499], [0.1731, 0.1385, -0.0767, -0.091], [0.205, -0.0309, 0.1288, -0.1831], [-0.0499, -0.2425, -0.3922, 0.0147], [0.2291, -0.2616, -0.3182, -0.0044], [0.2131, 0.0571, -0.249, -0.0886], [0.1713, -0.0571, -0.3903, -0.0953], [0.0011, -0.2476, -0.3711, 0.006], [0.2217, -0.2564, -0.2026, 0.0002], [0.229, -0.0092, -0.252, -0.0504], [0.1437, -0.0487, -0.3394, -0.0566], [-0.0455, -0.2676, -0.4145, 0.0179], [0.224, -0.2856, -0.3086, -0.0282], [0.1995, -0.0098, -0.2623, -0.0925], [0.1778, -0.0389, -0.3832, -0.0902], [-0.039, -0.2662, -0.4008, 0.01], [0.2466, -0.2463, -0.2504, -0.0404], [0.2297, 0.0535, -0.2352, -0.1137], [0.1839, -0.0459, -0.3939, -0.1139], [0.1976, -0.04, 0.0441, 0.2355], [0.2957, -0.0329, -0.1043, 0.1662], [0.2515, 0.3817, 0.0128, -0.0503], [0.4085, -0.0285, -0.0565, 0.0992], [0.3525, 0.1702, -0.1251, 0.0153], [-0.0295, 0.3122, 0.1304, 0.0748], [0.4229, 0.0013, -0.0726, 0.0914], [0.2837, 0.2915, -0.0993, -0.1014], [0.392, 0.1972, -0.0607, -0.0681], [0.4149, 0.2937, -0.0788, -0.0305], [0.5098, 0.0795, 0.0163, 0.0992], [0.3895, 0.0644, -0.1185, 0.026], [0.3457, -0.066, 0.0433, 0.0821], [0.3247, 0.0185, -0.0429, 0.1156], [0.346, 0.2053, 0.0057, 0.0712], [0.3729, 0.2041, -0.0619, 0.0035], [0.1548, -0.3361, 0.1805, -0.028], [0.1505, -0.3422, 0.2599, -0.1209], [0.0341, -0.1998, -0.0135, 0.1539], [0.1257, -0.2385, 0.0793, -0.0842], [0.2525, -0.217, 0.3153, -0.1008], [0.4305, -0.143, 0.119, 0.0043], [0.2311, -0.2617, 0.1681, -0.0402], [0.2315, -0.2713, 0.1332, -0.1212], [0.015, -0.3695, 0.1703, 0.0801], [0.0881, -0.2746, 0.1473, -0.0972], [-0.0157, -0.3116, -0.1434, 0.0862], [0.2356, -0.2407, 0.0496, -0.0823], [0.1432, -0.2879, 0.1632, -0.1213], [0.2126, -0.2512, 0.2168, -0.0329], [0.1718, -0.1235, 0.0076, -0.0269], [0.1316, -0.3325, 0.1553, -0.0648], [-0.5674, -0.0137, -0.2453, -0.0936], [-0.5794, -0.0862, -0.2501, -0.0888], [-0.5304, -0.0948, -0.2673, -0.0554], [-0.5911, -0.0047, -0.2429, -0.0194], [-0.5322, -0.1202, -0.2638, -0.0434], [-0.5676, -0.0149, -0.2462, -0.0973], [-0.379, 0.0444, -0.0855, 0.038], [-0.5803, -0.0797, -0.2517, -0.0601], [-0.5752, 0.0311, -0.2237, -0.0479], [-0.5378, -0.0524, -0.1932, -0.0489], [-0.508, 0.0242, -0.1903, -0.0159], [-0.5876, -0.0684, -0.2552, -0.0547], [-0.5059, -0.0708, -0.1054, -0.0178], [-0.5452, 0.0282, -0.213, -0.0923], [-0.5506, -0.0977, -0.2493, -0.0485], [-0.5331, -0.0217, -0.176, -0.1012], [-0.0923, -0.4212, 0.2731, 0.0334], [-0.147, -0.3283, 0.1505, 0.0413], [-0.0958, -0.5007, 0.3755, -0.1333], [-0.0802, -0.4108, 0.2018, -0.0035], [-0.1513, -0.2293, -0.0184, 0.1311], [-0.1031, -0.419, 0.3901, -0.1173], [-0.1936, -0.4515, 0.3006, -0.0617], [-0.138, -0.3806, 0.222, 0.0771], [-0.1129, -0.3361, 0.15, 0.1127], [-0.1484, -0.4623, 0.365, -0.0784], [-0.0303, -0.2918, 0.4167, -0.0979], [-0.1171, -0.3621, 0.1648, 0.0701], [-0.1173, -0.4137, 0.3402, -0.0148], [-0.1495, -0.4529, 0.3238, -0.0774], [-0.0802, -0.5003, 0.3393, -0.0977], [-0.0222, -0.3952, 0.4565, -0.099], [0.0644, -0.1127, 0.1649, 0.0886], [0.3979, 0.1501, 0.1056, -0.0281], [0.339, 0.3216, -0.0747, -0.0884], [0.0408, -0.1633, 0.0387, 0.0927], [0.3328, -0.0071, 0.0474, 0.158], [0.3934, 0.1864, -0.074, -0.0234], [0.4212, -0.0023, 0.0319, 0.1164], [0.1837, -0.0144, 0.1496, 0.0217], [0.2017, 0.2471, -0.1146, -0.0569], [0.3317, -0.0247, -0.0108, 0.1781], [0.3872, 0.1227, -0.0235, 0.0031], [0.1977, -0.1036, 0.0526, 0.1182], [0.3389, 0.0946, 0.1672, 0.066], [0.1126, -0.0614, 0.125, 0.1334], [0.4555, 0.2846, 0.0487, 0.0049], [0.4142, 0.2405, -0.0655, -0.0823], [-0.0423, -0.1794, 0.0441, 0.0935], [-0.0696, 0.0646, 0.1548, 0.0089], [0.1744, 0.098, 0.0914, 0.0935], [0.031, -0.0867, 0.0811, 0.0167], [-0.0071, -0.0122, 0.0647, 0.0976], [-0.2002, 0.2171, 0.0591, 0.0207], [0.2142, 0.1169, 0.1604, 0.1487], [0.099, -0.0863, -0.0727, 0.259], [0.0776, -0.0537, 0.1985, -0.1288], [0.0543, 0.1252, 0.0188, 0.2152], [0.1882, 0.1991, 0.2272, 0.11], [0.1187, -0.1669, -0.1165, 0.1279], [-0.0972, 0.2501, 0.2226, -0.0774], [0.1304, 0.1187, 0.0839, 0.2349], [0.2542, 0.1015, 0.265, 0.0791], [0.0356, -0.0454, 0.0407, -0.1207], [-0.1231, 0.5034, 0.1795, 0.0113], [0.1483, -0.0176, 0.2433, -0.0018], [-0.2074, 0.5187, 0.1836, 0.0225], [0.1073, 0.4529, 0.1252, -0.0646], [-0.0707, 0.4191, 0.2554, 0.1482], [0.1145, 0.074, 0.3418, 0.0636], [-0.1441, 0.3889, 0.217, -0.0214], [0.1254, 0.3861, 0.018, 0.0037], [-0.2076, 0.3747, 0.1413, 0.0495], [0.09, 0.344, 0.3321, 0.0153], [-0.1317, 0.4155, 0.2686, 0.109], [0.0702, 0.4211, 0.1098, -0.0557], [-0.0725, 0.2095, 0.162, 0.2254], [0.0159, 0.3181, 0.1153, 0.1955], [0.192, 0.3581, 0.0498, -0.0685], [-0.0989, 0.4845, 0.2708, -0.008], [0.0148, -0.1907, 0.3888, -0.0958], [-0.0158, -0.2609, 0.5301, -0.076], [0.1606, 0.1798, 0.3902, -0.1013], [0.1419, -0.0866, 0.3362, -0.0653], [-0.0029, -0.145, 0.4229, -0.1458], [-0.0153, -0.1505, 0.4387, -0.1077], [0.1371, 0.2122, 0.4587, -0.0869], [-0.0462, -0.1306, 0.4531, -0.0455], [0.2266, 0.1626, 0.286, -0.1348], [-0.0329, -0.2735, 0.433, -0.0786], [0.3457, 0.1061, 0.0853, -0.0936], [0.029, -0.1503, 0.5347, -0.1458], [0.0012, -0.2959, 0.4526, -0.1728], [-0.005, -0.0142, 0.4937, -0.1163], [-0.0087, -0.2097, 0.5074, -0.1314], [0.3276, 0.2166, 0.2466, -0.06], [-0.0476, -0.1978, -0.2402, -0.2998], [0.1368, -0.0413, -0.1711, -0.3186], [-0.1047, -0.0618, -0.1996, -0.237], [0.1234, -0.0712, -0.1742, -0.3007], [0.0493, -0.0731, -0.1178, -0.2994], [-0.0139, -0.0578, -0.1532, -0.3176], [0.2054, 0.1303, -0.0653, -0.2731], [-0.04, -0.0753, -0.1545, -0.2029], [-0.0079, -0.0959, -0.1575, -0.3063], [0.0856, -0.0734, -0.1392, -0.308], [-0.1562, 0.0648, -0.0852, -0.224], [0.1115, -0.1272, -0.158, -0.2879], [0.0855, -0.0388, -0.1354, -0.3298], [-0.0104, -0.1579, -0.2254, -0.3232], [0.0813, -0.0288, -0.1418, -0.2721], [-0.0514, -0.078, -0.07, -0.247], [0.236, -0.1102, -0.0128, 0.2201], [0.0207, -0.1323, 0.0767, 0.1412], [0.2476, 0.1485, 0.0708, 0.1215], [-0.028, 0.313, 0.1777, -0.1331], [0.0771, -0.2749, -0.0137, 0.1459], [0.1885, 0.0352, -0.0432, 0.2134], [0.2782, -0.0951, -0.0199, 0.1306], [-0.1017, -0.1496, -0.034, 0.1595], [0.3128, -0.1399, 0.0367, 0.1634], [0.0546, 0.2267, 0.1046, -0.0345], [0.4735, -0.027, -0.0002, 0.1563], [-0.1659, -0.2167, -0.108, 0.1584], [-0.0297, -0.1453, -0.0534, 0.146], [0.3475, -0.0391, 0.0619, 0.1638], [0.1343, -0.0516, 0.0167, 0.2211], [0.3022, -0.1252, -0.0402, 0.2246]]}, {"name": "SmolLM2-1.7B (Apache-2.0) (L17, d=2048)", "short": "SmolLM2-1.7B", "color": "#eab308", "cka": 0.9512, "top1": 95.3, "top5": 100.0, "coords": [[0.0744, -0.1284, -0.3746, 0.0496], [0.4885, 0.1208, -0.2977, -0.0355], [0.5451, 0.0725, -0.1813, -0.0123], [0.4732, 0.3167, -0.191, -0.0729], [0.6153, -0.2306, -0.2243, 0.1598], [0.4725, 0.0349, -0.2109, -0.1413], [0.5769, 0.1005, -0.13, -0.0293], [0.476, 0.092, -0.2347, -0.0428], [0.507, -0.131, -0.2194, 0.1493], [0.6307, 0.1639, -0.135, 0.0148], [0.4479, 0.3231, -0.248, -0.1416], [0.5939, 0.0957, -0.1403, 0.0466], [0.6104, -0.1784, -0.1851, 0.1577], [0.563, 0.1346, -0.2202, 0.0599], [0.5302, -0.0791, -0.2044, 0.0465], [0.6129, -0.0347, -0.0705, 0.0405], [-0.5391, 0.124, -0.2226, 0.2969], [-0.4764, 0.0983, -0.2091, 0.212], [-0.509, -0.0036, -0.1624, 0.2476], [-0.5202, 0.0728, -0.1786, 0.2594], [-0.4651, 0.1372, -0.199, 0.3087], [-0.5398, 0.1087, -0.184, 0.2617], [-0.327, 0.094, 0.0203, 0.336], [-0.414, -0.0186, -0.1162, 0.2049], [-0.5058, 0.1082, -0.1862, 0.3169], [-0.2747, 0.165, 0.0589, 0.207], [-0.4338, 0.1683, -0.1491, 0.2421], [-0.5391, 0.0672, -0.1733, 0.2099], [-0.4203, 0.1579, -0.1896, 0.2269], [-0.489, 0.0085, -0.1753, 0.2636], [-0.5448, 0.0972, -0.2492, 0.252], [-0.5205, 0.124, -0.1641, 0.2268], [-0.2875, 0.0213, -0.1264, 0.5115], [-0.2985, 0.1681, -0.0877, 0.4693], [-0.2849, 0.1604, -0.0703, 0.4616], [-0.1462, -0.0545, -0.1214, 0.496], [-0.2115, -0.017, -0.1233, 0.4777], [-0.2592, 0.0559, -0.1246, 0.553], [-0.3143, 0.1539, -0.09, 0.4954], [-0.2559, 0.1088, -0.0679, 0.5779], [-0.2623, 0.046, -0.1224, 0.473], [-0.204, 0.1017, -0.1064, 0.5119], [-0.223, 0.0726, -0.0871, 0.4727], [-0.2685, 0.2147, -0.0883, 0.4867], [-0.1618, 0.0557, -0.1145, 0.5044], [-0.2495, 0.1581, -0.1429, 0.485], [-0.31, 0.0523, -0.1451, 0.5587], [-0.2259, 0.1074, -0.1575, 0.5104], [-0.4201, 0.4928, -0.0058, -0.2984], [-0.2154, 0.6403, 0.038, -0.3407], [-0.2614, 0.5415, -0.0301, -0.2867], [-0.3057, 0.4414, 0.2006, -0.0236], [-0.351, 0.466, 0.0315, -0.1456], [-0.1809, 0.5898, 0.0713, -0.3513], [-0.0924, 0.5613, 0.2117, -0.0738], [-0.1793, 0.6018, 0.0726, -0.3138], [-0.3527, 0.5517, 0.1231, -0.24], [-0.2351, 0.6115, 0.0402, -0.34], [-0.4129, 0.5583, 0.2294, -0.1195], [-0.2292, 0.4492, -0.0399, -0.3097], [0.0045, 0.4823, 0.1539, -0.1146], [-0.1621, 0.6091, -0.0099, -0.3576], [-0.3675, 0.5398, 0.0519, -0.2949], [-0.1213, 0.5191, -0.0664, -0.3616], [0.1911, 0.0128, -0.1625, -0.0997], [0.2258, 0.0533, -0.2265, -0.158], [0.2546, 0.2099, 0.0431, -0.2635], [-0.2721, 0.0123, -0.0441, -0.2585], [-0.0377, -0.1135, -0.3664, -0.4112], [-0.2207, 0.3356, -0.1327, -0.1478], [0.3485, 0.0299, 0.0347, -0.1962], [0.2962, 0.1907, 0.0752, -0.0299], [-0.4497, 0.0079, 0.0678, -0.1641], [0.1053, -0.1579, -0.17, -0.1629], [0.0797, -0.1258, -0.2138, -0.4104], [0.1641, 0.1184, -0.0696, -0.322], [0.0777, 0.0382, -0.0517, -0.1341], [-0.2294, 0.0562, 0.064, -0.2563], [0.112, 0.1459, -0.1628, -0.1324], [0.5437, -0.0164, 0.0125, -0.2167], [-0.0226, -0.212, -0.4311, 0.0881], [0.3946, -0.2795, -0.3525, 0.0395], [0.3385, 0.1203, -0.36, -0.1458], [0.3339, 0.0241, -0.4941, -0.1425], [0.0608, -0.2387, -0.4082, -0.0513], [0.2695, -0.3118, -0.2751, -0.0271], [0.3386, 0.0318, -0.362, -0.1074], [0.2501, 0.0279, -0.4675, -0.1247], [0.0383, -0.2346, -0.4477, 0.0044], [0.3007, -0.3359, -0.315, 0.0006], [0.3541, 0.1299, -0.3564, -0.1408], [0.194, -0.0708, -0.4275, -0.1956], [0.0356, -0.2393, -0.4482, 0.0036], [0.365, -0.3015, -0.3527, 0.0597], [0.3221, 0.1389, -0.3748, -0.1348], [0.3092, -0.015, -0.5229, -0.1688], [0.4785, -0.1179, 0.0558, 0.3388], [0.6259, -0.0868, -0.0569, 0.2161], [0.3818, 0.3453, -0.0614, -0.0415], [0.6136, -0.0492, -0.1198, 0.1923], [0.5648, 0.1598, -0.1756, -0.0044], [0.0357, 0.3879, 0.095, 0.0597], [0.6588, -0.013, -0.1046, 0.1377], [0.3958, 0.2332, -0.2006, -0.0126], [0.4627, 0.2193, -0.1728, 0.0003], [0.5658, 0.3156, -0.1706, -0.0025], [0.602, 0.0403, -0.0052, 0.1005], [0.3834, 0.1371, -0.2166, -0.0409], [0.6272, -0.0935, -0.0032, 0.1938], [0.5828, 0.1696, -0.1456, 0.146], [0.4651, 0.2475, -0.1995, -0.0123], [0.6351, 0.3022, -0.1449, 0.0504], [0.1145, -0.4428, 0.1716, -0.0355], [0.1593, -0.4309, 0.1504, -0.0046], [0.1173, -0.3861, -0.0662, 0.0825], [0.0529, -0.3225, -0.0877, -0.1267], [0.1501, -0.3059, 0.3636, -0.0481], [0.501, -0.2758, 0.0545, 0.0975], [0.152, -0.321, 0.1963, -0.0696], [0.3278, -0.3582, 0.1034, -0.1249], [-0.1242, -0.4159, 0.3744, 0.0007], [0.0033, -0.2701, 0.1722, -0.1093], [0.2069, -0.4263, -0.046, -0.0018], [0.3658, -0.3462, 0.0848, -0.0876], [0.2365, -0.3651, 0.1121, -0.0977], [0.1971, -0.3544, 0.253, -0.1091], [0.3533, -0.0911, -0.0533, -0.1181], [0.2791, -0.4027, 0.139, 0.001], [-0.6861, -0.0332, -0.2155, -0.0799], [-0.6585, -0.0882, -0.2576, -0.091], [-0.6835, -0.065, -0.2606, -0.0613], [-0.6664, 0.0402, -0.2262, -0.0166], [-0.6095, -0.0907, -0.2914, -0.0863], [-0.6583, -0.0213, -0.2927, -0.0897], [-0.7065, 0.0663, -0.1338, -0.0543], [-0.7057, -0.0603, -0.1952, -0.0032], [-0.6874, 0.0855, -0.1573, -0.0631], [-0.6798, -0.0177, -0.207, -0.0807], [-0.6902, 0.0241, -0.2509, -0.0514], [-0.6797, -0.0064, -0.2809, -0.0474], [-0.7301, -0.0211, -0.1452, 0.0205], [-0.7071, 0.0119, -0.0975, -0.0587], [-0.6618, -0.0915, -0.1677, -0.0366], [-0.6801, -0.0093, -0.1371, -0.1039], [-0.1438, -0.5528, 0.3959, -0.0092], [-0.2543, -0.5792, 0.4201, -0.0078], [-0.2423, -0.6074, 0.3646, -0.0507], [-0.0947, -0.4996, 0.2856, -0.0303], [-0.2486, -0.5368, 0.4155, 0.0288], [-0.188, -0.5221, 0.3666, -0.0849], [-0.2632, -0.5492, 0.4351, -0.0169], [-0.163, -0.5721, 0.4118, 0.0429], [-0.1748, -0.5916, 0.3843, -0.0305], [-0.2267, -0.4688, 0.3569, 0.0205], [-0.1845, -0.4745, 0.453, -0.0133], [-0.2668, -0.5842, 0.3851, -0.0573], [-0.1921, -0.5551, 0.4435, -0.0216], [-0.1661, -0.5084, 0.4894, -0.0255], [-0.2385, -0.6023, 0.3868, -0.0064], [-0.1593, -0.5023, 0.5039, -0.0399], [-0.1415, -0.1301, 0.1882, -0.0243], [0.5935, -0.0191, 0.0852, 0.051], [0.4709, 0.2568, -0.1742, -0.0781], [-0.2547, -0.116, -0.0111, 0.2341], [0.5879, -0.0079, 0.1025, 0.2194], [0.4878, 0.1927, -0.1073, -0.0565], [0.6474, -0.0769, 0.0688, 0.1], [0.3557, 0.0147, 0.1836, 0.1432], [0.3427, 0.2508, -0.1767, -0.0892], [0.6533, 0.0088, -0.0393, 0.2227], [0.377, 0.2632, -0.0645, 0.0304], [0.5319, 0.0261, 0.2192, 0.0286], [0.5418, 0.0445, 0.2316, 0.0093], [-0.1408, -0.0932, 0.1718, 0.1939], [0.637, 0.2913, -0.0302, 0.0431], [0.4584, 0.178, -0.1044, -0.078], [-0.0446, -0.2974, 0.1881, 0.058], [-0.2506, 0.2427, 0.2767, -0.0011], [0.3577, 0.0234, 0.0514, 0.2574], [-0.1019, -0.064, 0.2473, 0.0628], [-0.1365, 0.1365, 0.0818, 0.0513], [-0.3161, 0.2653, 0.1345, -0.0556], [0.3314, 0.2057, 0.1611, 0.1783], [0.3547, -0.0648, -0.028, 0.3008], [-0.1017, -0.1094, 0.1888, -0.1687], [0.294, 0.1368, -0.0137, 0.2376], [0.1697, 0.2078, 0.3869, 0.1946], [0.3967, -0.1718, -0.0365, 0.2787], [-0.2688, 0.2713, 0.2286, -0.0035], [0.2372, 0.1278, 0.0786, 0.3494], [0.345, 0.0175, 0.2051, 0.224], [-0.0648, -0.1363, 0.0505, -0.0664], [-0.3644, 0.5761, 0.2423, -0.0426], [0.0744, -0.0568, 0.3998, 0.1085], [-0.254, 0.6103, 0.2564, 0.0486], [0.1984, 0.4717, 0.1373, -0.0241], [-0.2306, 0.4779, 0.4245, 0.1938], [0.0572, 0.0306, 0.4252, 0.0869], [-0.3878, 0.59, 0.2662, -0.0476], [0.1548, 0.4953, 0.0273, -0.0622], [-0.3874, 0.5592, 0.1793, -0.0493], [0.124, 0.464, 0.428, 0.0505], [-0.295, 0.504, 0.3873, 0.124], [0.2253, 0.4898, 0.1378, -0.02], [-0.1709, 0.4286, 0.4079, 0.2442], [0.0395, 0.3374, 0.2856, 0.1447], [0.2826, 0.4167, 0.0552, -0.0702], [-0.1944, 0.6655, 0.3392, -0.0641], [-0.1127, -0.2878, 0.4943, -0.1016], [-0.147, -0.3347, 0.6099, -0.1079], [0.1786, 0.1343, 0.5407, -0.0982], [0.3197, 0.0455, 0.4104, 0.0318], [-0.0631, -0.1178, 0.5445, -0.1264], [-0.2095, -0.2187, 0.5559, -0.1001], [0.088, 0.321, 0.5056, -0.067], [-0.2712, 0.02, 0.5589, -0.0123], [0.1791, 0.0544, 0.3616, -0.1654], [-0.2145, -0.2301, 0.5152, -0.1426], [0.4907, 0.2306, 0.0538, -0.0544], [-0.0417, -0.1865, 0.5695, -0.1487], [-0.0336, -0.2205, 0.4556, -0.0773], [-0.0344, 0.1682, 0.5847, -0.1398], [0.0233, -0.2462, 0.5859, -0.0215], [0.5642, 0.1472, 0.1506, -0.0105], [-0.0417, -0.1372, -0.3312, -0.4053], [0.0805, -0.0448, -0.2616, -0.3901], [-0.0929, -0.106, -0.333, -0.3849], [0.1076, -0.0328, -0.2773, -0.3586], [-0.0585, -0.0334, -0.2768, -0.4561], [-0.1237, -0.0529, -0.2297, -0.3792], [0.2103, 0.1323, -0.2423, -0.3071], [-0.1637, 0.0225, -0.2278, -0.2452], [-0.0651, 0.0237, -0.259, -0.4145], [0.0163, -0.0404, -0.272, -0.4263], [-0.2763, 0.0549, -0.1108, -0.2669], [0.1052, -0.0775, -0.2571, -0.3445], [0.0749, -0.05, -0.2432, -0.3985], [-0.0603, -0.1467, -0.3303, -0.4293], [-0.0279, 0.0776, -0.2525, -0.3943], [-0.1018, -0.0261, 0.0109, -0.3597], [0.443, -0.1786, -0.01, 0.3263], [-0.1857, -0.1285, 0.1463, 0.2679], [0.281, 0.112, 0.1655, 0.1369], [0.0537, 0.1262, 0.2094, -0.0218], [0.3767, -0.2082, -0.0359, 0.2525], [0.4476, -0.0895, -0.1465, 0.3281], [0.4447, -0.1584, -0.1001, 0.1979], [0.0541, 0.1634, 0.1459, 0.1478], [0.4273, -0.1139, -0.092, 0.21], [0.1249, 0.155, 0.1189, -0.0127], [0.637, -0.0824, -0.0201, 0.242], [-0.031, -0.2549, -0.1243, 0.3225], [0.3013, -0.085, 0.0888, 0.0869], [0.4, -0.2525, 0.1257, 0.2276], [0.1486, -0.0441, -0.027, 0.2552], [0.4419, -0.3285, -0.0071, 0.33]]}, {"name": "TinyLlama-1.1B (Apache-2.0) (L18, d=2048)", "short": "TinyLlama-1.1B", "color": "#3b82f6", "cka": 0.8298, "top1": 76.6, "top5": 100.0, "coords": [[-0.1129, -0.3007, -0.3404, 0.0897], [0.4777, 0.107, -0.2988, -0.1833], [0.583, 0.0313, -0.1281, -0.0285], [0.4356, 0.2643, -0.0864, -0.0799], [0.7007, -0.1732, -0.0172, 0.0955], [0.5936, -0.0004, -0.1469, -0.1627], [0.7232, -0.0263, 0.0477, -0.1165], [0.4112, 0.1729, -0.1853, -0.3173], [0.5673, -0.2394, -0.0051, 0.0473], [0.6962, -0.0151, -0.0128, -0.1157], [0.5736, 0.199, -0.1521, -0.2488], [0.693, -0.006, -0.0157, -0.035], [0.3417, -0.2399, -0.2277, 0.1702], [0.5381, 0.3198, -0.0983, -0.0346], [0.0988, -0.2995, -0.1975, 0.1549], [0.6927, -0.076, 0.0271, -0.0367], [-0.3369, 0.2349, -0.127, 0.2481], [-0.3236, 0.1954, -0.167, 0.3133], [-0.4568, 0.053, -0.1036, 0.1618], [-0.4073, 0.063, -0.1769, 0.2362], [-0.4376, -0.1079, -0.1195, 0.3715], [-0.3726, 0.1776, -0.0209, 0.241], [-0.1366, 0.4131, 0.0543, 0.1029], [-0.3495, 0.0561, -0.1283, 0.1619], [-0.2362, 0.1876, 0.0204, 0.2218], [-0.2358, 0.1698, 0.1824, 0.1117], [-0.3385, -0.0188, -0.1647, 0.1681], [-0.2913, 0.2083, -0.0789, 0.1518], [-0.3647, 0.0677, 0.0445, 0.0812], [-0.4186, 0.0024, -0.1253, 0.2569], [-0.3272, -0.0227, -0.2006, 0.2644], [-0.3398, 0.2416, -0.037, 0.2766], [-0.222, -0.2207, -0.1787, 0.2523], [-0.2798, -0.1298, -0.0925, 0.5046], [-0.2871, -0.2331, -0.0956, 0.2876], [-0.1826, -0.2512, -0.1106, 0.369], [-0.2263, -0.1718, -0.155, 0.2679], [-0.3555, -0.1191, -0.1725, 0.4483], [-0.2713, -0.1634, -0.2084, 0.5006], [-0.162, -0.278, -0.0502, 0.3453], [-0.2564, -0.2374, -0.1196, 0.3727], [-0.2697, -0.2081, -0.1647, 0.4263], [-0.2804, -0.1373, -0.0825, 0.3603], [-0.2383, -0.1026, -0.1881, 0.4074], [-0.2553, -0.254, -0.131, 0.2838], [-0.3672, -0.217, -0.1442, 0.3575], [-0.2522, -0.2525, -0.1561, 0.4002], [-0.3095, -0.2483, -0.1032, 0.3224], [-0.2035, 0.5446, 0.1598, -0.2735], [-0.1286, 0.6094, 0.1262, -0.3693], [-0.1192, 0.5573, 0.0651, -0.3448], [-0.3549, 0.3848, 0.1066, -0.059], [-0.329, 0.3874, 0.1059, -0.0623], [-0.0597, 0.4406, 0.1676, -0.2907], [-0.1096, 0.608, 0.2481, -0.1594], [-0.0378, 0.6083, 0.1083, -0.3619], [-0.2406, 0.5616, 0.1464, -0.2938], [-0.1281, 0.6086, 0.1586, -0.3747], [-0.4126, 0.5207, 0.2282, -0.1912], [0.1183, 0.4206, -0.0627, -0.2605], [0.0081, 0.5221, 0.2384, -0.2045], [-0.0844, 0.6513, 0.1357, -0.3753], [-0.1294, 0.5976, 0.1416, -0.3581], [0.1182, 0.4656, -0.0662, -0.3337], [0.2143, -0.1879, -0.2991, -0.1842], [0.3353, -0.0521, -0.2941, -0.3225], [0.1834, 0.3111, 0.0984, -0.3141], [0.1996, 0.281, -0.0012, -0.3867], [-0.0732, -0.0682, -0.3188, -0.4906], [-0.1413, 0.3713, -0.1254, -0.0803], [0.5161, 0.1559, 0.094, -0.2553], [0.2525, 0.3661, 0.107, 0.0501], [-0.2272, -0.1435, 0.2204, -0.2071], [0.0458, -0.0403, -0.151, -0.2549], [0.0069, -0.069, -0.2305, -0.5591], [0.2581, 0.1133, 0.0348, -0.2416], [0.1107, -0.0596, -0.2051, 0.1415], [-0.1646, 0.0364, 0.1045, -0.2582], [0.1493, 0.2417, -0.1315, -0.3023], [0.442, 0.03, 0.2499, -0.2774], [-0.1128, -0.3019, -0.3961, 0.1281], [0.2789, -0.2282, -0.2607, -0.0562], [0.2302, 0.0521, -0.307, -0.1098], [0.243, 0.0396, -0.3941, -0.1873], [-0.1075, -0.2983, -0.3679, 0.0669], [0.3585, -0.2429, -0.284, -0.0604], [0.3177, 0.032, -0.2806, -0.0997], [0.221, 0.0118, -0.347, -0.2254], [-0.0963, -0.3212, -0.4047, 0.1207], [0.1777, -0.3406, -0.3076, -0.1003], [0.213, 0.0014, -0.3322, -0.131], [0.2043, -0.0803, -0.3871, -0.2113], [-0.1151, -0.3275, -0.4058, 0.1127], [0.2444, -0.3176, -0.3159, -0.1308], [0.2236, 0.0133, -0.3251, -0.1766], [0.2393, 0.023, -0.4047, -0.2097], [0.2862, -0.0334, -0.0051, 0.4652], [0.5212, 0.1305, -0.0603, 0.2833], [0.0499, 0.2114, -0.0366, 0.0184], [0.5698, 0.0149, -0.0088, 0.2521], [0.5382, 0.4055, -0.1291, -0.1055], [0.1342, 0.3857, 0.1682, -0.1769], [0.6829, 0.1177, 0.0025, 0.1451], [0.4559, 0.3235, -0.1942, -0.1188], [0.5567, 0.2131, 0.017, -0.0852], [0.5486, 0.4648, -0.1014, -0.1599], [0.7171, 0.1592, 0.0291, 0.1233], [0.3163, 0.2985, -0.201, -0.0439], [0.5357, -0.042, 0.2029, 0.0934], [0.3669, 0.3532, -0.1036, 0.2554], [0.4479, 0.2158, -0.2035, 0.0242], [0.5995, 0.4286, -0.0774, -0.1032], [0.0349, -0.4073, 0.1118, 0.1402], [0.0581, -0.4835, 0.174, -0.0792], [-0.1096, -0.2729, -0.0184, 0.3235], [-0.0108, -0.4392, 0.1362, -0.1528], [0.2719, 0.064, 0.5707, -0.18], [0.6565, -0.0598, 0.0755, -0.061], [0.2552, -0.3467, 0.0687, -0.0829], [0.2124, -0.4343, 0.2723, -0.1544], [-0.196, -0.2903, 0.1106, 0.1425], [-0.0523, -0.1928, -0.0314, -0.0379], [-0.2093, -0.3456, -0.1573, 0.1708], [0.5898, -0.1752, -0.0987, -0.1283], [0.0377, -0.409, 0.2328, -0.1623], [0.1839, -0.378, 0.3007, -0.1249], [0.0468, -0.0442, -0.0663, -0.0221], [0.145, -0.4895, 0.1615, -0.0314], [-0.588, -0.0666, -0.1715, -0.0419], [-0.5408, -0.0966, -0.1907, -0.1067], [-0.4818, -0.109, -0.2275, 0.0134], [-0.5084, 0.0231, -0.2059, 0.0267], [-0.5389, -0.1758, -0.2621, 0.0455], [-0.5543, 0.059, -0.1992, -0.1905], [-0.4953, -0.087, -0.125, 0.0099], [-0.4146, -0.2392, -0.1341, 0.0753], [-0.3127, 0.215, 0.013, 0.0202], [-0.4883, -0.1067, -0.1161, 0.0103], [-0.5609, 0.2526, -0.1741, -0.0254], [-0.5851, -0.1008, -0.2209, -0.0898], [-0.5979, 0.0019, -0.1675, -0.012], [-0.4705, 0.3179, 0.0048, -0.086], [-0.5316, -0.1315, -0.1151, 0.1103], [-0.5121, -0.1041, -0.0682, -0.2027], [-0.2635, -0.3575, -0.0506, 0.1537], [-0.2267, -0.3828, 0.161, 0.1771], [-0.1457, -0.4263, 0.1508, -0.1618], [-0.0661, -0.3687, 0.0523, 0.028], [-0.238, -0.3204, -0.0487, 0.1025], [-0.0221, -0.3649, 0.2645, -0.1197], [-0.2964, -0.3421, 0.0659, 0.045], [-0.2263, -0.34, 0.088, 0.1913], [-0.2564, -0.3599, -0.0233, 0.1443], [-0.216, -0.3472, 0.0475, 0.0186], [0.0125, -0.3164, 0.4037, -0.0566], [-0.2236, -0.3017, 0.0465, 0.1027], [-0.2332, -0.3373, 0.0937, 0.1123], [-0.2063, -0.3764, 0.2684, 0.0239], [-0.1542, -0.4505, 0.118, -0.1146], [-0.1448, -0.3468, 0.3587, -0.2305], [-0.2501, 0.0218, 0.1582, 0.125], [0.575, 0.1827, 0.1475, 0.0431], [0.3787, 0.3491, -0.1787, -0.1201], [-0.2115, -0.1342, 0.0863, 0.2175], [0.5699, 0.0749, 0.1971, 0.2165], [0.4653, 0.3229, -0.0962, -0.0741], [0.6375, 0.0652, 0.1397, 0.2196], [0.26, 0.137, 0.3661, 0.1437], [0.3613, 0.3851, -0.1781, -0.1352], [0.5411, 0.1197, -0.0513, 0.3275], [0.3818, 0.4534, -0.1016, -0.0253], [0.4629, -0.0138, 0.3244, 0.0204], [0.5161, 0.0588, 0.3054, 0.0342], [-0.0383, -0.1434, 0.3471, 0.0325], [0.5044, 0.4514, 0.0913, -0.115], [0.5095, 0.2353, -0.051, -0.0986], [-0.2473, -0.2793, -0.08, 0.3996], [-0.0854, 0.3485, 0.2241, 0.0075], [0.4219, 0.017, 0.2121, -0.0514], [-0.0026, 0.1131, 0.0809, 0.1851], [0.0438, 0.1283, 0.0941, -0.0848], [-0.2524, 0.2525, 0.1113, -0.0317], [0.4365, 0.3315, 0.0962, 0.0072], [-0.0933, -0.0863, -0.1413, 0.5044], [0.0615, 0.0533, 0.161, -0.1004], [0.2956, 0.0587, -0.0414, 0.3597], [0.4651, 0.2414, 0.2213, -0.0122], [0.4759, -0.057, -0.0695, 0.1517], [-0.2224, 0.219, 0.3954, -0.1528], [0.1279, -0.037, -0.0684, 0.4267], [0.2578, 0.2119, 0.1432, 0.1116], [0.0495, -0.0065, 0.0867, -0.2145], [-0.2228, 0.5635, 0.1981, -0.0907], [0.1505, -0.0677, 0.4001, 0.034], [-0.2198, 0.5655, 0.2681, -0.0202], [0.0268, 0.3091, 0.2426, -0.0678], [-0.0902, 0.4319, 0.4739, -0.0047], [0.1026, -0.0222, 0.4039, 0.0034], [-0.2952, 0.4535, 0.4126, -0.0615], [-0.0511, 0.3538, 0.1661, -0.0409], [-0.3217, 0.5579, 0.2906, -0.064], [0.265, 0.5548, 0.4547, -0.1181], [-0.0329, 0.5699, 0.4573, -0.0235], [0.1265, 0.5496, 0.3679, -0.1017], [-0.1168, 0.3407, 0.2523, 0.1586], [-0.0672, 0.3868, 0.2851, 0.0652], [-0.0336, 0.1945, 0.2967, -0.0541], [-0.131, 0.6047, 0.3887, -0.1252], [-0.0811, -0.1035, 0.4834, -0.2738], [0.0498, 0.2642, 0.5794, -0.1708], [0.3391, 0.2734, 0.5307, -0.2539], [0.4384, 0.0975, 0.3312, -0.3008], [0.1558, 0.0312, 0.4588, -0.1822], [0.183, -0.1249, 0.5077, -0.2525], [0.2635, 0.3439, 0.4864, -0.2546], [-0.1234, 0.2805, 0.3956, -0.2568], [0.3922, 0.0757, 0.3631, -0.259], [0.1453, -0.064, 0.6211, -0.2178], [0.5186, 0.2861, 0.2737, -0.1143], [0.2258, 0.0236, 0.5376, -0.2042], [0.2027, -0.0518, 0.4983, -0.2011], [-0.0114, -0.2258, 0.4636, 0.0329], [0.0973, 0.31, 0.5192, -0.1601], [0.587, 0.1634, 0.2601, -0.2361], [-0.2037, -0.132, -0.2375, -0.5105], [-0.0195, 0.0212, -0.2417, -0.5818], [-0.2402, -0.1982, -0.2552, -0.363], [0.1338, -0.1206, -0.2442, -0.4377], [0.0147, -0.1481, -0.1481, -0.5301], [-0.1913, -0.0106, -0.1408, -0.4818], [0.1469, -0.0374, -0.1752, -0.4493], [-0.1341, -0.1104, -0.1627, -0.3513], [-0.0565, -0.1356, -0.207, -0.4615], [0.0983, -0.1258, -0.1494, -0.5089], [-0.2841, -0.0575, -0.0221, -0.4099], [0.1211, -0.2404, -0.2765, -0.4049], [0.0222, -0.1123, -0.1744, -0.3825], [-0.159, -0.174, -0.2373, -0.5173], [0.1145, -0.0051, -0.1238, -0.4362], [-0.0645, -0.06, 0.039, -0.3307], [0.6091, -0.1857, 0.1685, 0.1514], [-0.1243, -0.1138, 0.0878, -0.0414], [0.115, 0.0634, 0.0528, 0.3169], [0.0691, 0.3096, 0.2695, -0.2446], [0.5478, 0.0673, 0.2577, 0.0299], [0.331, -0.0627, 0.0089, 0.337], [0.5771, -0.0355, 0.108, 0.0618], [0.0839, 0.2484, 0.2388, 0.1791], [0.5333, -0.2193, 0.0966, 0.2127], [0.157, 0.3474, 0.1428, -0.1796], [0.6215, -0.1308, 0.1475, 0.2579], [-0.2083, -0.2827, -0.0345, 0.2161], [0.2556, -0.1252, 0.1545, 0.2012], [0.5698, -0.1139, 0.1669, 0.196], [-0.0219, -0.1333, -0.0515, 0.297], [0.115, -0.1816, -0.0499, 0.4902]]}];
+const ARROWS = [{"name": "Strict JSON (+32.7..+47.2σ)", "color": "#38bdf8", "vec": [-0.3809, -0.0196, -0.0144, -0.1009]}, {"name": "ELI5 Clear Teacher (+22.8..+48.4σ)", "color": "#22c55e", "vec": [-0.0728, -0.0451, -0.0463, 0.0721]}, {"name": "Concise Code/Bullets (+13.2..+28.3σ)", "color": "#a855f7", "vec": [-0.2542, 0.0663, -0.0352, -0.4315]}, {"name": "Step-by-Step CoT (+17.6..+28.5σ)", "color": "#f97316", "vec": [-0.366, 0.1869, 0.0966, -0.119]}, {"name": "Honest Fact-Checker (+14.2..+31.7σ)", "color": "#14b8a6", "vec": [0.2288, -0.1389, 0.1163, 0.1962]}, {"name": "Epistemic Uncertainty (+11.3..+24.5σ)", "color": "#f43f5e", "vec": [-0.1383, -0.246, 0.2479, 0.0207]}];
+const CATS = [
+  { name: "Science",            range: [0, 15],    color: "#22c55e", ood: false },
+  { name: "Coding",             range: [16, 31],   color: "#3b82f6", ood: false },
+  { name: "Step Math",          range: [32, 47],   color: "#f97316", ood: false },
+  { name: "Bullets",            range: [48, 63],   color: "#a855f7", ood: false },
+  { name: "Tone / ELI5",        range: [64, 79],   color: "#eab308", ood: false },
+  { name: "ES/DE/IT/FR",        range: [80, 95],   color: "#ec4899", ood: false },
+  { name: "Systems / CS",       range: [96, 111],  color: "#06b6d4", ood: false },
+  { name: "Fact-Check",         range: [112, 127], color: "#14b8a6", ood: false },
+  { name: "Strict JSON",        range: [128, 143], color: "#38bdf8", ood: false },
+  { name: "Uncertainty",        range: [144, 159], color: "#f43f5e", ood: false },
+  { name: "Security Review",    range: [160, 175], color: "#ef4444", ood: false },
+  { name: "Socratic Tutor",     range: [176, 191], color: "#84cc16", ood: false },
+  { name: "Planning [OOD]",     range: [192, 207], color: "#8b5cf6", ood: true  },
+  { name: "Safety/Caveat [OOD]",range: [208, 223], color: "#f59e0b", ood: true  },
+  { name: "Creative [OOD]",     range: [224, 239], color: "#d946ef", ood: true  },
+  { name: "Logic/Paradox [OOD]",range: [240, 255], color: "#10b981", ood: true  }
+];
+function getCatIndex(i) {
+  for (let c = 0; c < CATS.length; c++) {
+    if (i >= CATS[c].range[0] && i <= CATS[c].range[1]) return c;
+  }
+  return 0;
+}
+function getCat(i) { return CATS[getCatIndex(i)]; }
+
+let axX = 0, axY = 1, hovered = -1;
+const visibleModels = [true, true, true, true];
+const visibleCats = CATS.map(() => true);
+let showArrows = true;
+
+const canvas = document.getElementById("hubCanvas");
+const ctx = canvas.getContext("2d");
+
+const mtEl = document.getElementById("model-toggles");
+MODELS.forEach((m, idx) => {
+  const lbl = document.createElement("label");
+  const cb = document.createElement("input");
+  cb.type = "checkbox";
+  cb.checked = true;
+  cb.dataset.m = String(idx);
+  cb.addEventListener("change", e => {
+    visibleModels[idx] = e.target.checked;
+    draw();
+  });
+  const dot = document.createElement("span");
+  dot.className = "dot";
+  dot.style.background = m.color;
+  const txt = document.createElement("span");
+  txt.textContent = m.short;
+  lbl.append(cb, dot, txt);
+  mtEl.appendChild(lbl);
+});
+
+const legEl = document.getElementById("cat-legend");
+const catCountEl = document.getElementById("cat-count");
+const inspEl = document.getElementById("inspector");
+const catButtons = [];
+
+function setInspectorEmpty() {
+  inspEl.textContent = "";
+  const sp = document.createElement("span");
+  sp.style.color = "var(--muted)";
+  sp.textContent = "Hover any visible anchor dot to compare how all 4 pure Apache-2.0 models align inside the frozen Universal Hub.";
+  inspEl.appendChild(sp);
+}
+
+function setInspectorPrompt(idx) {
+  inspEl.textContent = "";
+  const cat = getCat(idx);
+  const top = document.createElement("div");
+
+  const badge = document.createElement("span");
+  badge.className = "badge";
+  badge.style.background = cat.color;
+  badge.textContent = cat.name;
+  top.appendChild(badge);
+
+  if (cat.ood) {
+    const ood = document.createElement("span");
+    ood.className = "ood";
+    ood.textContent = "HELD-OUT OOD TEST";
+    top.appendChild(ood);
+  }
+
+  top.appendChild(document.createTextNode(" "));
+  const num = document.createElement("b");
+  num.textContent = `#${idx + 1}:`;
+  top.appendChild(num);
+  top.appendChild(document.createTextNode(" " + PROMPTS[idx]));
+
+  const row = document.createElement("div");
+  row.style.marginTop = "5px";
+  row.style.fontSize = "0.78rem";
+  row.style.color = "var(--muted)";
+  MODELS.forEach(m => {
+    const item = document.createElement("span");
+    item.style.marginRight = "10px";
+    const dot = document.createElement("span");
+    dot.className = "dot";
+    dot.style.background = m.color;
+    const nm = document.createElement("b");
+    nm.textContent = " " + m.short;
+    const coords = document.createTextNode(
+      ` (${m.coords[idx][axX].toFixed(2)}, ${m.coords[idx][axY].toFixed(2)})`
+    );
+    item.append(dot, nm, coords);
+    row.appendChild(item);
+  });
+
+  inspEl.append(top, row);
+}
+
+function syncCatUI() {
+  let shown = 0;
+  CATS.forEach((c, ci) => {
+    const on = visibleCats[ci];
+    catButtons[ci].classList.toggle("off", !on);
+    catButtons[ci].setAttribute("aria-pressed", on ? "true" : "false");
+    if (on) shown += (c.range[1] - c.range[0] + 1);
+  });
+  catCountEl.textContent = "";
+  catCountEl.appendChild(document.createTextNode("Showing "));
+  const b = document.createElement("b");
+  b.textContent = `${shown} / ${PROMPTS.length}`;
+  catCountEl.appendChild(b);
+  catCountEl.appendChild(document.createTextNode(" prompts • Click to toggle • Shift+click to solo"));
+  if (hovered >= 0 && !visibleCats[getCatIndex(hovered)]) {
+    hovered = -1;
+    setInspectorEmpty();
+  }
+  draw();
+}
+
+CATS.forEach((c, ci) => {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "cat-pill" + (c.ood ? " ood-pill" : "");
+  btn.title = "Click to toggle; Shift+click to solo this category";
+  const dot = document.createElement("span");
+  dot.className = "dot";
+  dot.style.background = c.color;
+  btn.append(dot, document.createTextNode(c.name));
+  btn.addEventListener("click", e => {
+    if (e.shiftKey) {
+      const onlyThisOn = visibleCats.every((v, idx) => idx === ci ? v : !v);
+      for (let k = 0; k < visibleCats.length; k++) {
+        visibleCats[k] = onlyThisOn ? true : (k === ci);
+      }
+    } else {
+      visibleCats[ci] = !visibleCats[ci];
+    }
+    syncCatUI();
+  });
+  catButtons.push(btn);
+  legEl.appendChild(btn);
+});
+
+document.getElementById("cat-all").addEventListener("click", () => {
+  visibleCats.fill(true); syncCatUI();
+});
+document.getElementById("cat-none").addEventListener("click", () => {
+  visibleCats.fill(false); syncCatUI();
+});
+document.getElementById("cat-train").addEventListener("click", () => {
+  CATS.forEach((c, ci) => { visibleCats[ci] = !c.ood; }); syncCatUI();
+});
+document.getElementById("cat-ood").addEventListener("click", () => {
+  CATS.forEach((c, ci) => { visibleCats[ci] = c.ood; }); syncCatUI();
+});
+
+document.getElementById("chk-arrows").addEventListener("change", e => {
+  showArrows = e.target.checked;
+  draw();
+});
+
+document.querySelectorAll("button.preset").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("button.preset").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    axX = parseInt(btn.dataset.x, 10);
+    axY = parseInt(btn.dataset.y, 10);
+    draw();
+  });
+});
+
+function getBounds() {
+  let maxAbs = 0.72;
+  for (let i = 0; i < CONSENSUS.length; i++) {
+    maxAbs = Math.max(maxAbs, Math.abs(CONSENSUS[i][axX]), Math.abs(CONSENSUS[i][axY]));
+  }
+  return maxAbs * 1.12;
+}
+
+function toScreen(vx, vy, w, h, lim) {
+  const pad = 34;
+  const side = Math.min(w, h) - pad * 2;
+  const cx = w / 2, cy = h / 2;
+  return [cx + (vx / lim) * (side / 2), cy - (vy / lim) * (side / 2)];
+}
+
+function draw() {
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = Math.round(rect.width * dpr);
+  canvas.height = Math.round(rect.height * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const w = rect.width, h = rect.height;
+  const lim = getBounds();
+  const styles = getComputedStyle(document.documentElement);
+  const borderCol = styles.getPropertyValue("--border").trim() || "#243047";
+  const mutedCol = styles.getPropertyValue("--muted").trim() || "#93a4be";
+  const textCol = styles.getPropertyValue("--text").trim() || "#e5edf8";
+
+  ctx.clearRect(0, 0, w, h);
+
+  const [ox, oy] = toScreen(0, 0, w, h, lim);
+  ctx.strokeStyle = borderCol;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(16, oy); ctx.lineTo(w - 16, oy);
+  ctx.moveTo(ox, 16); ctx.lineTo(ox, h - 16);
+  ctx.stroke();
+
+  ctx.fillStyle = mutedCol;
+  ctx.font = "11px sans-serif";
+  ctx.fillText(`Hub Axis ${axX + 1} +`, w - 82, oy - 6);
+  ctx.fillText(`Hub Axis ${axY + 1} +`, ox + 8, 22);
+
+  for (let i = 0; i < PROMPTS.length; i++) {
+    const ci = getCatIndex(i);
+    if (!visibleCats[ci]) continue;
+    const isHov = i === hovered;
+    const cat = CATS[ci];
+    const [cx, cy] = toScreen(CONSENSUS[i][axX], CONSENSUS[i][axY], w, h, lim);
+
+    MODELS.forEach((m, mi) => {
+      if (!visibleModels[mi]) return;
+      const [mx, my] = toScreen(m.coords[i][axX], m.coords[i][axY], w, h, lim);
+      ctx.strokeStyle = isHov ? m.color : (m.color + "28");
+      ctx.lineWidth = isHov ? 2.0 : 0.7;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(mx, my);
+      ctx.stroke();
+
+      ctx.fillStyle = isHov ? m.color : (m.color + "99");
+      ctx.beginPath();
+      ctx.arc(mx, my, isHov ? 4.8 : 2.0, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    ctx.fillStyle = cat.color;
+    ctx.beginPath();
+    ctx.arc(cx, cy, isHov ? 6.5 : 3.0, 0, Math.PI * 2);
+    ctx.fill();
+    if (isHov) {
+      ctx.strokeStyle = textCol;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+  }
+
+  if (showArrows) {
+    ARROWS.forEach(a => {
+      const [ex, ey] = toScreen(a.vec[axX], a.vec[axY], w, h, lim);
+      const dx = ex - ox, dy = ey - oy;
+      const len = Math.hypot(dx, dy);
+      if (len < 10) return;
+      ctx.strokeStyle = a.color;
+      ctx.fillStyle = a.color;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(ox, oy);
+      ctx.lineTo(ex, ey);
+      ctx.stroke();
+
+      const ang = Math.atan2(dy, dx);
+      ctx.beginPath();
+      ctx.moveTo(ex, ey);
+      ctx.lineTo(ex - 8 * Math.cos(ang - 0.35), ey - 8 * Math.sin(ang - 0.35));
+      ctx.lineTo(ex - 8 * Math.cos(ang + 0.35), ey - 8 * Math.sin(ang + 0.35));
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.font = "bold 11px sans-serif";
+      ctx.fillText(a.name.split(" (")[0], ex + (dx >= 0 ? 6 : -105), ey + (dy >= 0 ? 12 : -6));
+    });
+  }
+}
+
+canvas.addEventListener("mousemove", e => {
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const my = e.clientY - rect.top;
+  const lim = getBounds();
+  let best = -1, bestD = 18;
+  for (let i = 0; i < CONSENSUS.length; i++) {
+    if (!visibleCats[getCatIndex(i)]) continue;
+    const [cx, cy] = toScreen(CONSENSUS[i][axX], CONSENSUS[i][axY], rect.width, rect.height, lim);
+    const d = Math.hypot(cx - mx, cy - my);
+    if (d < bestD) { bestD = d; best = i; }
+  }
+  if (best !== hovered) {
+    hovered = best;
+    draw();
+    if (hovered < 0) {
+      setInspectorEmpty();
+    } else {
+      setInspectorPrompt(hovered);
+    }
+  }
+});
+
+window.addEventListener("resize", draw);
+draw();
+</script>
+</body>
+</html>

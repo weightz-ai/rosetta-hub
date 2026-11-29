@@ -1,0 +1,15 @@
+Rosetta Hub Starter Library Licensing
+=====================================
+
+1. Derived Binary Files (`hubs/*.whub`, `maps/*.wmap`, `skills/*.wskl`) and Skill Cards:
+   Licensed under the Apache License, Version 2.0 (see root `../LICENSE` and `../NOTICE`).
+   All starter binaries in `library/` are derived exclusively from Apache-2.0 open-weight
+   models and contain zero model weights, tokenizers, or training corpora.
+
+2. Anchor Prompts (`anchors_v1.txt`):
+   Dedicated to the public domain under CC0 1.0 Universal (CC0-1.0).
+
+   To the extent possible under law, the authors of Rosetta Hub have waived all copyright
+   and related or neighboring rights to `library/anchors_v1.txt`. You can copy, modify,
+   distribute, and use these prompts, even for commercial purposes, without asking
+   permission. Full CC0-1.0 legal text: https://creativecommons.org/publicdomain/zero/1.0/legalcode

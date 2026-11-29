@@ -1,0 +1,25 @@
+[package]
+name = "rosetta-hub"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+description = "An open universal concept hub for LLMs: zero-training cross-family Model Maps (.wmap), portable 47 KB Skills (.wskl), live read-only monitoring, and unmapped-space auditing."
+repository = "https://github.com/weightz-ai/rosetta-hub"
+keywords = ["llm", "interpretability", "alignment", "procrustes", "steering"]
+categories = ["science", "command-line-utilities"]
+
+[lib]
+name = "rosetta_hub"
+path = "src/lib.rs"
+
+[[bin]]
+name = "rosetta-hub"
+path = "src/main.rs"
+
+[dependencies]
+# Strictly zero external crates! Pure Rust standard library only.
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1

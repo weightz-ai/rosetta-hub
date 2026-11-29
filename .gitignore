@@ -1,0 +1,13 @@
+/target
+**/*.rs.bk
+*.wact
+*.safetensors
+*.pt
+*.pth
+*.bin
+*.gguf
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+Thumbs.db
